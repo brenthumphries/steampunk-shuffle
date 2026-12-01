@@ -40,6 +40,8 @@ test("the test pack's banner shows once on the first hub visit inside its window
 });
 
 test("without ?testpack=1 (or without preview=1) the test pack is not in the game", async ({ page }) => {
+  // Pinned so the seeding visit lands on the same February day as the checks below, not on the real calendar (December's Ghost Story).
+  await page.clock.setFixedTime(new Date(2026, 1, 10, 12));
   await seedReturningPlayer(page);
   await page.goto(`${START}?now=2026-02-10&preview=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
