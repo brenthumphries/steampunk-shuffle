@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The Advent Cabinet and snowfall (design.md §17.3). There is no December pack
-// in this step, so the test-only pack (src/events/packs/testPack.ts: Jan 10-12,
-// three doors opening Jan 10, 11 and 12, weather "snow") stands in for it,
-// joined by `?testpack=1` with the dev-clock gate. On Jan 11 doors 1 and 2 are
+// in this step, so the test-only pack (src/events/packs/testPack.ts: Feb 10-12,
+// three doors opening Feb 10, 11 and 12, weather "snow") stands in for it,
+// joined by `?testpack=1` with the dev-clock gate. On Feb 11 doors 1 and 2 are
 // openable and door 3 is shut: the same shape as "Dec 3 opens 1-3, door 4 shut".
 
 const START = "/steampunk-shuffle/";
-const URL_JAN_11 = `${START}?now=2027-01-11&preview=1&testpack=1`;
+const URL_JAN_11 = `${START}?now=2027-02-11&preview=1&testpack=1`;
 
 async function seedReturningPlayer(page: Page): Promise<void> {
   await page.goto(START);
@@ -85,7 +85,7 @@ test("snow falls over the window strip without catching taps; Reduce Motion show
 
 test("without the test pack there is no cabinet and no snow", async ({ page }) => {
   await seedReturningPlayer(page);
-  await page.goto(`${START}?now=2027-01-11&preview=1`);
+  await page.goto(`${START}?now=2027-02-11&preview=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   await expect(page.locator(".hub-advent")).toHaveCount(0);
   await expect(page.locator(".hub-snow")).toHaveCount(0);

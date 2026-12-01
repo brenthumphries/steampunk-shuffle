@@ -43,6 +43,9 @@ import {
   shiptonsDeck,
   deesDeck,
   redCapsDeck,
+  carolineHerschelsDeck,
+  timeTravellersDeck,
+  captainStarlingsDeck,
 } from "../cards/data/decks/index.ts";
 
 /**
@@ -244,6 +247,47 @@ export const OPPONENTS: Opponent[] = [
     portraitArtId: "portrait-ghost-of-christmas-yet-to-come",
     line: "It says nothing. It points at your deck.",
     betPool: ["salt-at-the-threshold", "a-whistle-on-the-shingle", "yule-log", "the-fireside-tale"],
+  },
+  // The Aether Voyage (January, docs/plans/monthly/03-january.md §2). Captain
+  // Starling is the Meridian Cup's boss: tournament only, giftOnly, so he never
+  // joins Tonight's Patrons or another field, and pays no reward card.
+  {
+    id: "caroline-herschel",
+    name: "Caroline Herschel",
+    tier: "visitor",
+    deck: carolineHerschelsDeck,
+    difficulty: "seasoned",
+    rewardCardId: "caroline-herschel",
+    unlockWins: 3,
+    portraitArtId: "portrait-caroline-herschel",
+    line: "Is that sky through your cellar door? It's clearer than Slough's.",
+    betPool: ["baker-street-irregular", "telegraph-boy", "hiawatha", "good-news-everybody"],
+  },
+  {
+    id: "time-traveller",
+    name: "The Time Traveller",
+    tier: "visitor",
+    deck: timeTravellersDeck,
+    difficulty: "seasoned",
+    rewardCardId: "time-traveller",
+    unlockWins: 3,
+    portraitArtId: "portrait-time-traveller",
+    line: "What year is it here? …Never mind. It doesn't stay.",
+    betPool: ["foreman-gudgeon", "difference-engine", "banshee", "the-hypnofrog"],
+  },
+  {
+    id: "captain-starling",
+    name: "Captain Starling",
+    tier: "legend",
+    deck: captainStarlingsDeck,
+    difficulty: "legend",
+    rewardCardId: null,
+    giftOnly: true,
+    tournamentOnly: true,
+    unlockWins: 0,
+    portraitArtId: "portrait-captain-starling",
+    line: "We're not from round here. Is the ale real?",
+    betPool: ["baker-street-irregular", "foreman-gudgeon", "sabotage", "hiawatha"],
   },
   {
     id: "mother-red-cap",

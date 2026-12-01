@@ -32,8 +32,8 @@ const VISITOR_TWO: Opponent = { ...donor, id: "test-visitor-two", name: "Test Vi
 const VISITOR_THREE: Opponent = { ...donor, id: "test-visitor-three", name: "Test Visitor Three", tier: "visitor" };
 const GIFT_VISITOR: Opponent = { ...donor, id: "test-gift-visitor", name: "Test Gift Visitor", tier: "visitor", rewardCardId: GIFT_VISITOR_CARD.id };
 
-const EVENT: SeasonalEvent = { ...TEST_PACK, id: "test-event", visitors: [{ opponentId: VISITOR.id, arrives: { month: 1, day: 10 } }] };
-const GIFT_FIRST_EVENT: SeasonalEvent = { ...EVENT, id: "test-gift-first", visitors: [{ opponentId: GIFT_VISITOR.id, arrives: { month: 1, day: 10 } }] };
+const EVENT: SeasonalEvent = { ...TEST_PACK, id: "test-event", visitors: [{ opponentId: VISITOR.id, arrives: { month: 2, day: 10 } }] };
+const GIFT_FIRST_EVENT: SeasonalEvent = { ...EVENT, id: "test-gift-first", visitors: [{ opponentId: GIFT_VISITOR.id, arrives: { month: 2, day: 10 } }] };
 
 const OPPONENT_LIST = [...OPPONENTS, BOSS, VISITOR, VISITOR_TWO, VISITOR_THREE, GIFT_VISITOR];
 const lookups: PrizeLookups = {

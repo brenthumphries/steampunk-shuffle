@@ -12,6 +12,7 @@
 import { forEdition, visibleLines } from "../edition.ts";
 import type { AdventConfig } from "./advent.ts";
 import { isOnOrAfter, isWithinWindow, type MonthDay } from "./eventClock.ts";
+import { AETHER_VOYAGE } from "./packs/aetherVoyage.ts";
 import { CUNNING_FOLK } from "./packs/cunningFolk.ts";
 import { GHOST_STORY } from "./packs/ghostStory.ts";
 import { HALLOWEEN } from "./packs/halloween.ts";
@@ -20,7 +21,7 @@ import { TEST_PACK, testPackRequested } from "./packs/testPack.ts";
 // Content packs (docs/plans/monthly/00-monthly-content-plan.md §4.1): each
 // month is one file under ./packs/ exporting a SeasonalEvent. This file keeps
 // only the types, the registry and the date predicates.
-export { HALLOWEEN, CUNNING_FOLK, GHOST_STORY };
+export { HALLOWEEN, CUNNING_FOLK, GHOST_STORY, AETHER_VOYAGE };
 
 export interface EventVisitor {
   opponentId: string;
@@ -122,7 +123,7 @@ export interface SeasonalEvent {
 }
 
 /** Every month's pack, in calendar order. One event is live at a time: tests/unit/events/packs.test.ts asserts no two windows overlap. */
-const PACKS: readonly SeasonalEvent[] = [HALLOWEEN, CUNNING_FOLK, GHOST_STORY];
+const PACKS: readonly SeasonalEvent[] = [HALLOWEEN, CUNNING_FOLK, GHOST_STORY, AETHER_VOYAGE];
 
 function urlSearch(): string {
   try {
