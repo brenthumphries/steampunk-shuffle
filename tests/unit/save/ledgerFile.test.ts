@@ -69,9 +69,11 @@ describe("the ledger file", () => {
     seedLegacy();
     const sara = initLedgers().activeId;
     const mum = createLedger("Mum").id!;
-    localStorage.setItem(ledgerKey(mum, "pub-state"), JSON.stringify({ ...defaultPubState(), checks: 777 }));
+    localStorage.setItem(ledgerKey(mum, "pub-state"), JSON.stringify({ ...defaultPubState(), checks: 918273645 }));
     const file = exportLedger(sara);
-    expect(JSON.stringify(file)).not.toContain("777");
+    // A marker no uuid, checksum or timestamp in the file can contain by chance ("777" could).
+    expect(JSON.stringify(file)).not.toContain("918273645");
+    expect(JSON.stringify(file)).not.toContain(mum);
     expect(file.ledgerId).toBe(sara);
   });
 
