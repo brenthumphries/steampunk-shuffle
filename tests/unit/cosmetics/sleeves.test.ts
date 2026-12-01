@@ -6,15 +6,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import fixture from "../save/fixtures/currentRelease.json";
 import { ALL_CARDS } from "../../../src/cards/data/index.ts";
-import { DEFAULT_SLEEVE, DEFAULT_SLEEVE_ID, SLEEVES, SLEEVES_BY_ID, defaultOwnedSleeves, ownedSleeves, parseOwnedSleeves, resolveSleeve, sleeveArtUrl, type Sleeve } from "../../../src/cosmetics/sleeves.ts";
+import { DEFAULT_SLEEVE, DEFAULT_SLEEVE_ID, SLEEVES, SLEEVES_BY_ID, SLEEVE_STARFIELD, defaultOwnedSleeves, ownedSleeves, parseOwnedSleeves, resolveSleeve, sleeveArtUrl, type Sleeve } from "../../../src/cosmetics/sleeves.ts";
 import { addCopy, createEmptySlots } from "../../../src/decks/deckSlots.ts";
 import { loadDeckSlotsState, saveDeckSlotsState } from "../../../src/decks/deckStorage.ts";
 import { defaultPubState, loadPubState, savePubState } from "../../../src/pub/pubState.ts";
 import { applySaveFile, buildSaveFile, migrateSaveFile, type SaveFile } from "../../../src/save/saveFile.ts";
 import { storageKey } from "../../../src/save/storageKey.ts";
 
-const STARFIELD: Sleeve = { id: "sleeve-starfield", name: "Starfield", artId: "sleeve-starfield", source: { kind: "event", eventId: "aether-voyage" } };
-const WITH_STARFIELD = [...SLEEVES, STARFIELD];
+const STARFIELD: Sleeve = SLEEVE_STARFIELD;
+const WITH_STARFIELD: readonly Sleeve[] = SLEEVES;
 
 beforeEach(() => {
   localStorage.clear();
@@ -28,8 +28,8 @@ describe("registry", () => {
     expect(defaultOwnedSleeves()).toEqual([DEFAULT_SLEEVE_ID]);
   });
 
-  it("ships only the default sleeve until a month's content adds one", () => {
-    expect(SLEEVES.map((s) => s.id)).toEqual([DEFAULT_SLEEVE_ID]);
+  it("ships the default sleeve and January's Starfield, nothing else", () => {
+    expect(SLEEVES.map((s) => s.id)).toEqual([DEFAULT_SLEEVE_ID, "sleeve-starfield"]);
   });
 });
 

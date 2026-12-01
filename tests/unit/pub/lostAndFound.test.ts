@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { rollLostAndFound } from "../../../src/pub/lostAndFound.ts";
-import { NON_LEGENDARY_ACQUIRABLE_CARDS } from "../../../src/pub/acquirableCards.ts";
+import { acquirablePoolFor, NON_LEGENDARY_ACQUIRABLE_CARDS } from "../../../src/pub/acquirableCards.ts";
 
 const NON_LEGENDARY_IDS = new Set(NON_LEGENDARY_ACQUIRABLE_CARDS.map((c) => c.id));
 
@@ -13,7 +13,7 @@ describe("rollLostAndFound", () => {
       const date = new Date(2026, 0, 1 + day);
       const card = rollLostAndFound([], date);
       expect(card.rarity).not.toBe("legendary");
-      expect(NON_LEGENDARY_IDS.has(card.id)).toBe(true);
+      expect(acquirablePoolFor(date).some((c) => c.id === card.id)).toBe(true);
     }
   });
 

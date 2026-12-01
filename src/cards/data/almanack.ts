@@ -78,4 +78,24 @@ export const almanackCapricorn: Card = {
   ],
 };
 
-export const almanackCards: Card[] = [almanackScorpio, almanackSagittarius, almanackCapricorn];
+// January (03-january.md §4, the plan's §3 table): "each player returns their
+// lowest face-up card to hand", scoped to the controller (see aetherVoyage.ts).
+export const almanackAquarius: Card = {
+  id: "almanack-aquarius",
+  rarity: "rare",
+  faces: [
+    {
+      name: "Aquarius",
+      type: "headline",
+      family: "neutral",
+      points: 0,
+      frame: "almanack",
+      glyph: "\u2652",
+      abilities: [{ trigger: "onPlay", effects: [{ effect: "return", target: { side: "self", count: 1, filter: { lowestPoints: true } } }] }],
+      flavor: "Pours water out of a jar for everyone, forever. Has never once been asked to.",
+      artId: "almanack-aquarius",
+    },
+  ],
+};
+
+export const almanackCards: Card[] = [almanackScorpio, almanackSagittarius, almanackCapricorn, almanackAquarius];

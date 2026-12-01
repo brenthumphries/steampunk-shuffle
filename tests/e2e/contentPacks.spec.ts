@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Content packs (docs/plans/monthly/00-monthly-content-plan.md §4.1): the
-// test-only pack (src/events/packs/testPack.ts, window Jan 10-12) joins the
+// test-only pack (src/events/packs/testPack.ts, window Feb 10-12) joins the
 // registry only on `?testpack=1` alongside the `&preview=1` dev-clock gate, and
 // its banner slides across on the first hub visit inside the window.
 
@@ -29,23 +29,23 @@ async function seedReturningPlayer(page: import("@playwright/test").Page): Promi
 
 test("the test pack's banner shows once on the first hub visit inside its window", async ({ page }) => {
   await seedReturningPlayer(page);
-  await page.goto(`${START}?now=2026-01-10&preview=1&testpack=1`);
+  await page.goto(`${START}?now=2026-02-10&preview=1&testpack=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   await expect(page.locator(".beer-mat-text")).toHaveText(BANNER);
 
   // A reload the same day: the banner has been shown for 2026 and doesn't return.
-  await page.goto(`${START}?now=2026-01-10&preview=1&testpack=1`);
+  await page.goto(`${START}?now=2026-02-10&preview=1&testpack=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   await expect(page.locator(".beer-mat")).toHaveCount(0);
 });
 
 test("without ?testpack=1 (or without preview=1) the test pack is not in the game", async ({ page }) => {
   await seedReturningPlayer(page);
-  await page.goto(`${START}?now=2026-01-10&preview=1`);
+  await page.goto(`${START}?now=2026-02-10&preview=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   await expect(page.locator(".beer-mat")).toHaveCount(0);
 
-  await page.goto(`${START}?now=2026-01-10&testpack=1`);
+  await page.goto(`${START}?now=2026-02-10&testpack=1`);
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   await expect(page.locator(".beer-mat")).toHaveCount(0);
 });

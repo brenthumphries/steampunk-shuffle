@@ -14,6 +14,7 @@ import { cunningFolkCards } from "./cunningFolk.ts";
 import { almanackCards } from "./almanack.ts";
 import { covenCards } from "./families/coven.ts";
 import { ghostStoryCards } from "./ghostStory.ts";
+import { aetherVoyageCards } from "./aetherVoyage.ts";
 
 export * from "./halloween.ts";
 export * from "./nightfall.ts";
@@ -21,7 +22,8 @@ export * from "./cunningFolk.ts";
 export * from "./almanack.ts";
 export * from "./families/coven.ts";
 export * from "./ghostStory.ts";
+export * from "./aetherVoyage.ts";
 
-export const EVENT_CARDS: Card[] = [...halloweenSignatureCards, ...nightfallCards, ...cunningFolkCards, ...almanackCards, ...covenCards, ...ghostStoryCards];
+export const EVENT_CARDS: Card[] = [...halloweenSignatureCards, ...nightfallCards, ...cunningFolkCards, ...almanackCards, ...covenCards, ...ghostStoryCards, ...aetherVoyageCards];
 
 export const EVENT_CARDS_BY_ID: ReadonlyMap<string, Card> = new Map(EVENT_CARDS.map((c) => [c.id, c]));

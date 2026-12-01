@@ -59,17 +59,17 @@ describe("pack registry", () => {
 });
 
 describe("cardPool entries with fromYear (2026 vs 2027)", () => {
-  const JAN_11_2026 = new Date(2026, 0, 11);
-  const JAN_11_2027 = new Date(2027, 0, 11);
+  const FEB_11_2026 = new Date(2026, 1, 11);
+  const FEB_11_2027 = new Date(2027, 1, 11);
 
   it("joins the pool only from its year; a plain id is in every year", () => {
-    expect(eventCardPoolIds(JAN_11_2026, [TEST_PACK])).toEqual(["test-card-a"]);
-    expect(eventCardPoolIds(JAN_11_2027, [TEST_PACK])).toEqual(["test-card-a", "test-card-b"]);
+    expect(eventCardPoolIds(FEB_11_2026, [TEST_PACK])).toEqual(["test-card-a"]);
+    expect(eventCardPoolIds(FEB_11_2027, [TEST_PACK])).toEqual(["test-card-a", "test-card-b"]);
   });
 
   it("is empty outside the window in either year", () => {
-    expect(eventCardPoolIds(new Date(2027, 0, 13), [TEST_PACK])).toEqual([]);
-    expect(eventCardPoolIds(new Date(2027, 0, 9), [TEST_PACK])).toEqual([]);
+    expect(eventCardPoolIds(new Date(2027, 1, 13), [TEST_PACK])).toEqual([]);
+    expect(eventCardPoolIds(new Date(2027, 1, 9), [TEST_PACK])).toEqual([]);
   });
 
   it("leaves Hallowe'en's pool unchanged", () => {
