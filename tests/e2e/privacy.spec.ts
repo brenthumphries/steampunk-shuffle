@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { dismissHubHint, leaveTable, noonOn, openWithSave, playMatchToEnd, START, sitDownWith } from "./helpers/game";
+import { dismissHubHint, leaveTable, noonOn, openWithSave, playMatchToEnd, START, sitDownWith, railTo, ledgerMenu } from "./helpers/game";
 
 // The App Privacy answer is "Data Not Collected" (docs/app-privacy-answers.md,
 // public/privacy.html). This is the runtime half of the proof behind it, run
@@ -40,22 +40,22 @@ test("a session through every screen sends nothing off the device and stores onl
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
 
   // The hub's other screens.
-  await page.getByRole("button", { name: "Save & data" }).click();
+  await ledgerMenu(page, "Save & data");
   await expect(page.getByRole("button", { name: "Send this ledger" })).toBeVisible();
   await page.getByRole("button", { name: "Back to the bar" }).click();
-  await page.getByRole("button", { name: "House Rules" }).click();
+  await ledgerMenu(page, "House Rules");
   await page.getByRole("button", { name: /Back to the (bar|taproom)/ }).click();
-  await page.getByRole("button", { name: "Build a deck" }).click();
-  await page.getByRole("button", { name: "Back to the bar" }).click();
-  await page.getByRole("button", { name: "The back room" }).click();
+  await railTo(page, "Decks");
+  await railTo(page, "Taproom");
+  await railTo(page, "Back room");
   await page.getByRole("button", { name: "Take it" }).click();
   await page.getByRole("button", { name: "Collect" }).click();
-  await page.getByRole("button", { name: "Back to the bar" }).click();
-  await page.getByRole("button", { name: "The chalkboard" }).click();
+  await railTo(page, "Taproom");
+  await railTo(page, "Chalkboard");
   await page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" }).getByRole("button", { name: /Enter/ }).click();
   await expect(page.locator(".bracket-stage")).toHaveCount(3);
   await page.getByRole("button", { name: "Back to the chalkboard" }).click();
-  await page.getByRole("button", { name: "Back to the bar" }).click();
+  await railTo(page, "Taproom");
 
   // A pickup match with the mute toggle used, then a reload to read everything back.
   await sitDownWith(page, "Constable Tobias Mudd");
@@ -113,7 +113,7 @@ test("sending and receiving a ledger touches no network and adds no storage key"
   await openWithSave(page, { tutorialDone: true });
   await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   for (let i = 0; i < 4; i += 1) await dismissHubHint(page);
-  await page.getByRole("button", { name: "Save & data" }).click();
+  await ledgerMenu(page, "Save & data");
   const keysBefore = await page.evaluate(() => Object.keys(localStorage).sort());
   requests.length = 0;
 

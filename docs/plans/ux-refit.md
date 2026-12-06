@@ -60,16 +60,29 @@ block at the end of `src/style.css`, colours in `--brass-*` / `--leather-*`.
 Primary is `.action-button` / `.taproom-button` without a tier modifier, so a
 new button picks the right look from its existing class.
 
-## Phase 4: the rail and the tray (Option B)
+## Phase 4: the rail and the tray (done 2026-12-06)
 
-- Fixed bottom rail, five stops: Taproom, Chalkboard, Back room, Decks, Ledger
-  (House Rules, Save & data, Ledgers, sound). Engraved SVG icons. Hidden in a
-  match, the tutorial and the dedication.
-- Every screen's main action goes in a tray above the rail; back appears only
-  one level down (deck editor, bracket, stake).
-- Deck editor: filters move into a sheet; Done and the meter sit in the tray.
-- Expect e2e churn: one nav helper in `tests/e2e/helpers/game.ts`, and the
-  store screenshots retaken (`npm run store-screenshots`).
+- **Rail:** `src/ui/bottomRail.ts`, five stops (Taproom, Chalkboard, Back room,
+  Decks, Ledger) with engraved SVG icons, on the hub, the chalkboard, the back
+  room and the deck list only. The current stop carries `aria-current="page"`.
+  `main.ts` builds each screen's `RailNav` with `railFor(stop)`.
+- **Ledger** opens a sheet: House Rules, Save & data, Ledgers. Sound stays on
+  the mute button where it was.
+- Those four screens lost their back buttons and the hub lost its nav tiles
+  (deck row, chalkboard and back room tiles, secondary row). The hub shows
+  "Deck: <name>" above Tonight's patrons; the booth tile stays.
+- One level down (deck editor, bracket, house rules, save & data, booth,
+  tarot album, ledger shelf) keeps the back header and no rail.
+- **Tray:** `.action-tray`, sticky at the bottom. Used for the deck editor's
+  legality meter.
+- **Deviations from the plan:** the chalkboard's Enter buttons stay on each
+  row rather than a select-then-Enter tray (one tap fewer, and no gain in
+  reach). Deck filters stay inline, not in a sheet. The deck list marks the
+  active deck "In use" and the others get a small "Select".
+- E2e: `railTo(page, stop)` and `ledgerMenu(page, item)` in
+  `tests/e2e/helpers/game.ts`. The patron sheet now fades in rather than
+  sliding, because a moving button failed Playwright's stability check.
+- Store screenshots not yet retaken (`npm run store-screenshots`).
 
 ## Phase 5: flourishes (Option C)
 

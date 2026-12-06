@@ -15,7 +15,8 @@ export interface BackTarget {
 }
 
 export interface ScreenHeaderOptions {
-  back: BackTarget;
+  /** Omitted on the four rail screens, where the bottom rail is the way out. */
+  back?: BackTarget;
   /** Omitted where the screen sets its own title further down (the Advent Cabinet). */
   title?: string;
   /** The h1's class, kept per screen so existing styles and tests still find it. */
@@ -63,7 +64,8 @@ export function buildChecksBadge(checks: number): HTMLElement {
 export function buildScreenHeader(options: ScreenHeaderOptions): HTMLElement {
   const header = document.createElement("div");
   header.className = "screen-header";
-  header.appendChild(buildBackButton(options.back));
+  if (options.back) header.appendChild(buildBackButton(options.back));
+  else header.appendChild(Object.assign(document.createElement("span"), { className: "screen-header-spacer" }));
 
   const middle = document.createElement("div");
   middle.className = "screen-header-title";

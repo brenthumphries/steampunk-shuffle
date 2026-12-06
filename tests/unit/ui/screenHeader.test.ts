@@ -30,3 +30,12 @@ describe("screen header", () => {
     expect(header.querySelector(".checks-badge")).toBeNull();
   });
 });
+
+describe("screen header on a rail screen", () => {
+  it("keeps the three-slot layout with a spacer where back would be", () => {
+    const header = buildScreenHeader({ title: "The Chalkboard", checks: 5 });
+    expect(header.children).toHaveLength(3);
+    expect(header.querySelector(".back-button")).toBeNull();
+    expect(header.children[0]?.className).toBe("screen-header-spacer");
+  });
+});

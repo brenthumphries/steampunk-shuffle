@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DAILY_BONUS_CHECKS, LOSE_CHECKS, WIN_CHECKS } from "../../src/pub/pubState";
-import { readBracket, resumeFinishedTournamentMatch, sitDownWith } from "./helpers/game";
+import { readBracket, resumeFinishedTournamentMatch, sitDownWith, railTo } from "./helpers/game";
 import { SEASONS_SEEN, collectReveals, dismissHubHint, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors } from "./helpers/game";
 
 // Pre-TestFlight soak (ATT-26): long, real-UI runs of the paths a player
@@ -131,7 +131,7 @@ test.describe("soak", () => {
       tutorialDone: true,
       pub: { checks: 50, totalWins: 0, opponents: {}, collection: ["sergeant-pike", "nells-basket"], lastDailyBonusDate: null, lastLostAndFoundDate: null, pawnedCards: [], pawnbrokerPurchasedToday: [], pawnbrokerPurchaseDate: null, ...SEASONS_SEEN },
     });
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     const slot = page.locator(".deck-slot-row").nth(2);
     await slot.locator(".deck-slot-info").click();
     await page.getByRole("button", { name: "Start from the Village Constable" }).click();
@@ -159,7 +159,7 @@ test.describe("soak", () => {
     }
     await expect(row.getByText("Legal")).toBeVisible();
     await row.getByRole("button", { name: "Select" }).click();
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Taproom");
     await expect(page.getByText("Deck: Soak Test Deck")).toBeVisible();
 
     // The edited deck is the one dealt: the match save names it and holds exactly 20 cards.
@@ -225,7 +225,7 @@ test.describe("soak", () => {
       tutorialDone: true,
       pub: { checks, totalWins: 0, opponents: {}, collection: [], lastDailyBonusDate: null, lastLostAndFoundDate: null, pawnedCards: [], pawnbrokerPurchasedToday: [], pawnbrokerPurchaseDate: null, ...SEASONS_SEEN },
     });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" }).getByRole("button", { name: /Enter/ }).click();
     await expect(page.locator(".bracket-stage")).toHaveCount(3);
   }
@@ -244,7 +244,7 @@ test.describe("soak", () => {
         await expect(page.locator(".bracket-stage").nth(stage + 1).getByRole("button", { name: "Play" })).toBeVisible();
         await page.reload(); // the bracket survives a relaunch between matches
         await expect(page.locator(".bracket-stage")).toHaveCount(0); // a relaunch lands on the hub, not the ladder
-        await page.getByRole("button", { name: "The chalkboard" }).click();
+        await railTo(page, "Chalkboard");
         await page.getByRole("button", { name: "Resume" }).click();
         await expect(page.locator(".bracket-stage").nth(stage).getByText("Won")).toBeVisible();
       }
@@ -286,7 +286,7 @@ test.describe("soak", () => {
     expect(await readBracket(page)).toBeNull();
     await page.reload();
     await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" }).getByRole("button", { name: /Enter/ })).toBeEnabled();
     expectNoErrors(log);
   });
@@ -317,7 +317,7 @@ test.describe("soak", () => {
   test("the back room across two days: Lost & Found, the Pawnbroker, and the Tinker's Bench", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: { ...BASE_PUB, checks: 300, totalWins: 3, collection: ["telegraph-boy", "telegraph-boy"] } });
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
 
     // Lost & Found: once a day, and the claim survives a reload.
     await page.getByRole("button", { name: "Take it" }).click();
@@ -325,7 +325,7 @@ test.describe("soak", () => {
     await expect(page.getByRole("button", { name: "Claimed today" })).toBeDisabled();
     expect((await readPub(page)).collection).toHaveLength(3);
     await page.reload();
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByRole("button", { name: "Claimed today" })).toBeDisabled();
 
     // Pawnbroker: a purchase takes its price, adds the card, and removes that slot for the day.
@@ -339,7 +339,7 @@ test.describe("soak", () => {
     expect(afterBuy.checks).toBe(300 - price);
     expect(afterBuy.collection).toHaveLength(4);
     await page.reload();
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByRole("button", { name: /Take my Checks/ })).toHaveCount(3); // refilled from the rotation, not a faucet of the same card
     expect(new Set(await page.locator(".backroom-section").filter({ hasText: "The Pawnbroker" }).locator(".backroom-tile-name").allTextContents()).size).toBe(3);
 
@@ -357,7 +357,7 @@ test.describe("soak", () => {
     // The next day: Lost & Found is open again and the Pawnbroker has turned over.
     await page.clock.setFixedTime(noonOn(2026, 11, 6));
     await page.reload();
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByRole("button", { name: "Take it" })).toBeEnabled();
     expectNoErrors(log);
   });
@@ -366,7 +366,8 @@ test.describe("soak", () => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: { ...BASE_PUB, checks: 20, totalWins: 5, collection: ["telegraph-boy"] } });
     const mudd = page.locator(".patron-row").filter({ hasText: "Constable Tobias Mudd" });
-    await mudd.getByRole("button", { name: /Stake a card in a bar bet/ }).click();
+    await mudd.click();
+    await page.getByRole("button", { name: /Stake a card in a bar bet/ }).click();
     await expect(page.getByText("Stake a card against Constable Tobias Mudd?")).toBeVisible();
     await page.locator(".stake-card-option", { hasText: "Telegraph Boy" }).click();
     await expect(page.locator(".overlay--reveal .card-name", { hasText: "Telegraph Boy" })).toBeVisible();
@@ -395,7 +396,7 @@ test.describe("soak", () => {
       expect(pub.collection).not.toContain("telegraph-boy");
       expect((await readKey<{ pawnedCards: string[] }>(page, "pub-state"))?.pawnedCards).toEqual(["telegraph-boy"]);
       // Nothing is lost for good: the Pawnbroker offers it back first, marked pawned.
-      await page.getByRole("button", { name: "The back room" }).click();
+      await railTo(page, "Back room");
       await expect(page.locator(".backroom-tile").first()).toContainText("Telegraph Boy");
       await expect(page.locator(".backroom-tile").first()).toContainText("pawned");
     } else {

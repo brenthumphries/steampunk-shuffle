@@ -15,6 +15,7 @@
 // (plan step 3.5) is folded into this same unowned-tile path now, keeping
 // only her specific flavor text as a per-card override.
 
+import { buildBottomRail, type RailNav } from "./bottomRail.ts";
 import { buildScreenHeader } from "./screenHeader.ts";
 import { CARD_TYPES, FAMILIES, type Card, type CardType, type Deck, type Family } from "../cards/cardTypes.ts";
 import { starterDeck } from "../cards/data/decks/starterDeck.ts";
@@ -40,7 +41,8 @@ import { ownedSleeves, resolveSleeve, setSleeveImage } from "../cosmetics/sleeve
 import { titleForWins } from "../pub/progression.ts";
 
 export interface DeckBuilderOptions {
-  onExit: () => void;
+  /** The bar rail, shown on the slot list only (docs/plans/ux-refit.md); the editor goes back to the list. */
+  rail: RailNav;
   /** Called when the player selects a legal deck slot to play with. */
   /** Set once the Booth host has arrived: a link to the Tarot album from the collection page. */
   onOpenTarotAlbum?: () => void;
@@ -110,7 +112,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       trailing.push(albumBtn);
     }
     screen.appendChild(
-      buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: () => options.onExit() }, title: "Your decks", titleClass: "deck-builder-title", trailing }),
+      buildScreenHeader({ title: "Your decks", titleClass: "deck-builder-title", trailing }),
     );
     screen.appendChild(el("span", "deck-builder-subtitle", titleForWins(loadPubState().totalWins)));
 
@@ -197,7 +199,9 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       for (const reason of legality.errors) reasons.appendChild(el("li", undefined, reason));
       meter.appendChild(reasons);
     }
-    screen.appendChild(meter);
+    // The tray (docs/plans/ux-refit.md phase 4): the meter is appended after the grid and pinned to the bottom, so it stays in view while cards are added.
+    const tray = el("div", "action-tray deck-meter-tray");
+    tray.appendChild(meter);
 
     const utilityRow = el("div", "deck-utility-row");
     const starterBtn = el("button", "action-button action-button--secondary", "Start from the Village Constable");
@@ -384,6 +388,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       grid.appendChild(tile);
     }
     screen.appendChild(grid);
+    screen.appendChild(tray);
 
     return screen;
   }
@@ -406,6 +411,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
     root.replaceChildren();
     const screen = view.kind === "list" ? renderSlotList() : renderEditor(view.slotIndex, view.family, view.type, view.ownedOnly);
     root.appendChild(screen);
+    if (view.kind === "list") root.appendChild(buildBottomRail(options.rail));
     screen.scrollTop = scrollTop;
     if (zoomed) {
       root.appendChild(

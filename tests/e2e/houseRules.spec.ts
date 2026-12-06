@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, ledgerMenu } from "./helpers/game";
 
 // House Rules (plan step 2.7, design.md §13.4) had no e2e coverage of its
 // own before plan step 4.0e — this file starts one, covering PT-29's new
@@ -28,7 +28,7 @@ test.describe("House Rules (plan step 2.7 / 4.0e)", () => {
   });
 
   test("opens from the pub hub, shows card types, and hides the Birthday Invitational before its date trigger", async ({ page }) => {
-    await page.getByRole("button", { name: "House Rules" }).click();
+    await ledgerMenu(page, "House Rules");
     await expect(page.getByRole("heading", { name: "House Rules" })).toBeVisible();
 
     // PT-29: card types are now defined, one line each. Scoped to the
@@ -61,7 +61,7 @@ test.describe("House Rules (plan step 2.7 / 4.0e)", () => {
     });
     await page.reload();
 
-    await page.getByRole("button", { name: "House Rules" }).click();
+    await ledgerMenu(page, "House Rules");
     await expect(page.getByText("The Birthday Invitational")).toBeVisible();
   });
 
@@ -80,7 +80,7 @@ test.describe("House Rules (plan step 2.7 / 4.0e)", () => {
   test("cluster D: content scrolls with the mouse wheel and reaches the bottom", async ({ page, isMobile }) => {
     test.skip(isMobile, "mouse wheel isn't a mobile input device; touch scrolling here was already working (note #7)");
     await page.setViewportSize({ width: 402, height: 400 });
-    await page.getByRole("button", { name: "House Rules" }).click();
+    await ledgerMenu(page, "House Rules");
 
     const container = page.locator(".house-rules-screen");
     await expect(container).toBeVisible();
@@ -108,7 +108,7 @@ test.describe("House Rules (plan step 2.7 / 4.0e)", () => {
   // draws 3 more cards" rule; both were replaced by a draw at the start of
   // every turn (see CLAUDE.md's draw-mechanic gotcha).
   test("cluster F: explains that hands grow by one card at the start of every turn", async ({ page }) => {
-    await page.getByRole("button", { name: "House Rules" }).click();
+    await ledgerMenu(page, "House Rules");
     await expect(page.getByText(/at the start of every turn, before playing, you draw one card/)).toBeVisible();
   });
 });

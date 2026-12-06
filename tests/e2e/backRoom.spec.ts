@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, railTo } from "./helpers/game";
 
 // Plan step 2.5's exit check: "each path yields cards." Lost & Found's
 // claim and the Pawnbroker's rotating window don't need a played match to
@@ -30,7 +30,7 @@ test.describe("the back room (plan step 2.5)", () => {
   });
 
   test("Lost & Found can be claimed once, then shows claimed", async ({ page }) => {
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByText("The Back Room")).toBeVisible();
 
     const claimBtn = page.getByRole("button", { name: "Take it" });
@@ -44,13 +44,13 @@ test.describe("the back room (plan step 2.5)", () => {
   });
 
   test("the Pawnbroker shows three priced cards", async ({ page }) => {
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByText("The Pawnbroker")).toBeVisible();
     await expect(page.getByRole("button", { name: /Take my Checks/ })).toHaveCount(3);
   });
 
   test("PT-17: a Pawnbroker tile shows points/type and can be zoomed for the full card", async ({ page }) => {
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     const tile = page.locator(".backroom-tile").first();
     await expect(tile.locator(".backroom-tile-points")).toBeVisible();
     await expect(tile.locator(".backroom-tile-meta")).toContainText("·"); // "<Type> · <rarity>"
@@ -62,13 +62,13 @@ test.describe("the back room (plan step 2.5)", () => {
   });
 
   test("Tinker's Bench is locked before 3 wins", async ({ page }) => {
-    await page.getByRole("button", { name: "The back room" }).click();
+    await railTo(page, "Back room");
     await expect(page.getByText("Unlocks at 3 wins.")).toBeVisible();
   });
 
   test("back button returns to the pub hub", async ({ page }) => {
-    await page.getByRole("button", { name: "The back room" }).click();
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Back room");
+    await railTo(page, "Taproom");
     await expect(page.getByText("Tonight's patrons")).toBeVisible();
   });
 });

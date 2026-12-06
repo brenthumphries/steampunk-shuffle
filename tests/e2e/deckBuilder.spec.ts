@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, railTo } from "./helpers/game";
 
 // Plan step 2.2's exit check: "Can build, save, rename, and select a legal
 // deck; illegal decks blocked with a reason." Each test clears localStorage
@@ -29,7 +29,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("PT-4: slot 1 is pre-seeded as The Village Constable, legal, and selected", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await expect(page.getByText("Your decks")).toBeVisible();
 
     const firstRow = page.locator(".deck-slot-row").first();
@@ -37,12 +37,12 @@ test.describe("deck builder (plan step 2.2)", () => {
     await expect(firstRow.getByText("Legal")).toBeVisible();
     await expect(firstRow.getByText("In use")).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Taproom");
     await expect(page.getByText("Deck: The Village Constable")).toBeVisible();
   });
 
   test("an empty slot shows as not legal, with a reason, and can't be selected", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await expect(page.getByText("Your decks")).toBeVisible();
 
     const emptyRow = page.locator(".deck-slot-row").nth(1);
@@ -54,7 +54,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("starting from the Village Constable makes the deck legal, and it can be renamed, saved, and selected for play", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
 
     await page.getByRole("button", { name: "Start from the Village Constable" }).click();
@@ -71,7 +71,7 @@ test.describe("deck builder (plan step 2.2)", () => {
     await row.getByRole("button", { name: "Select" }).click();
     await expect(row.getByText("In use")).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Taproom");
     await expect(page.getByText("Deck: Brent's Deck")).toBeVisible();
 
     // The renamed, saved, selected deck persists across a reload.
@@ -80,7 +80,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("filters narrow the card grid by family and type", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
 
     const gridCountFor = async () => page.locator(".deck-card-tile").count();
@@ -97,7 +97,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("+ and − buttons add and remove copies, capped at the max-copies rule", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
 
     // Constable on the Beat: owned via the starter deck (quantity 2), so
@@ -118,7 +118,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("PT-1: an unowned card is dimmed, has no +/- controls, but can still be zoomed", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
 
     // Difference Engine (Foundry) isn't in the starter deck and hasn't been earned.
@@ -133,7 +133,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("PT-24: the owned-only filter hides unowned cards", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
     await page.getByRole("combobox").first().selectOption("foundry");
 
@@ -146,7 +146,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   // frame's color, rarity gets its own separate texture channel, and a
   // legend now ties the family dropdown's names to those colors.
   test("cluster B: the family legend's swatch color matches the color actually used on that family's cards", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
 
     await page.getByRole("combobox").first().selectOption("yard");
@@ -162,7 +162,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("cluster B (note #10): Charlotte's border renders The Yard's color, matching her family in the card data and design.md §8.3", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
 
     const charlotte = page.locator(".deck-card-tile", { hasText: "Charlotte" });
@@ -176,7 +176,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("cluster B (note #3): a card already in the open deck renders visibly differently from one that isn't", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click(); // slot 1, pre-seeded and legal
 
     const includedTile = page.locator(".deck-card-tile", { hasText: "Constable on the Beat" });
@@ -189,7 +189,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   });
 
   test("cluster B (notes #4, #5): rarity renders on its own visual channel, independent of family color", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
 
     // Sergeant Pike: uncommon, Yard — same family color as the commons
@@ -210,7 +210,7 @@ test.describe("deck builder (plan step 2.2)", () => {
   // screen back to the top, because every state change does a full
   // teardown/rebuild of the scrollable `.deck-builder` element itself.
   test("cluster C: adding a card doesn't reset the grid's scroll position", async ({ page }) => {
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     // Slot 2 (empty), not the pre-seeded slot 1 — slot 1 is already a full,
     // legal 20/20 deck, so every "+" button on it is disabled (deckFull)
     // and there'd be nothing addable to click.

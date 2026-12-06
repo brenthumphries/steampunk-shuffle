@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { dismissHubHint, noonOn, openWithSave, playMatchToEnd, readKey, SEASONS_SEEN, START, sitDownWith } from "./helpers/game";
+import { dismissHubHint, noonOn, openWithSave, playMatchToEnd, readKey, SEASONS_SEEN, START, sitDownWith, ledgerMenu } from "./helpers/game";
 
 // Release 1.1 (plan 14 §2.2): send a ledger as a .wheatstone file and receive it
 // on a "fresh install", through the real screens. On the web with no file
@@ -11,7 +11,7 @@ const buffer = (text: string) => ({ name: "sent.wheatstone", mimeType: "applicat
 
 async function openSaveScreen(page: Page): Promise<void> {
   for (let i = 0; i < 4; i += 1) await dismissHubHint(page); // a fresh ledger queues a few beer mats
-  await page.getByRole("button", { name: "Save & data" }).click();
+  await ledgerMenu(page, "Save & data");
   await expect(page.getByRole("button", { name: "Send this ledger" })).toBeVisible();
 }
 

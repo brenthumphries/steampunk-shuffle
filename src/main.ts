@@ -1,4 +1,5 @@
 import "./style.css";
+import type { RailNav, RailStop } from "./ui/bottomRail.ts";
 import "@fontsource/cinzel/latin-700.css";
 import { installButtonHaptics } from "./native/haptics.ts";
 import type { Card, Deck } from "./cards/cardTypes.ts";
@@ -191,6 +192,27 @@ function selectedSleeve(): Sleeve {
   return resolveSleeve(slot?.sleeveId, loadPubState().ownedSleeves);
 }
 
+/** The bar rail's wiring for one of the four top-level screens (docs/plans/ux-refit.md). */
+function railFor(active: RailStop): RailNav {
+  const places: Record<RailStop, () => void> = {
+    taproom: () => showPubHub(),
+    chalkboard: showTournaments,
+    backroom: showBackRoom,
+    decks: startDeckBuilder,
+  };
+  return {
+    active,
+    // Leaving the deck builder by any stop picks up an edit to the deck in use.
+    go: (stop) => {
+      refreshSelectedDeck();
+      places[stop]();
+    },
+    onHouseRules: showHouseRules,
+    onSaveData: showSaveScreen,
+    onLedgers: showLedgerShelf,
+  };
+}
+
 function showPubHub(pendingReveals?: PendingReveal[]): void {
   syncTournamentTrigger();
   pendingReveals = [...(pendingReveals ?? []), ...pendingSleeveReveals];
@@ -226,13 +248,8 @@ function showPubHub(pendingReveals?: PendingReveal[]): void {
     deckName: selectedDeckName,
     playerName: loadPlayerState().name,
     onRenamePlayer: (name) => savePlayerState(setPlayerName(loadPlayerState(), name)),
-    onBuildDeck: startDeckBuilder,
     onStartMatch: startMatch,
-    onOpenTournaments: showTournaments,
-    onOpenBackRoom: showBackRoom,
-    onOpenSaveData: showSaveScreen,
-    onOpenLedgers: showLedgerShelf,
-    onOpenHouseRules: showHouseRules,
+    rail: railFor("taproom"),
     onOpenBooth: hostMet(pubNow, PIXIE_HOST_ID) ? showBooth : undefined,
     onOpenAdvent: liveAdvent(date) ? showAdvent : undefined,
     pendingReveals,
@@ -269,7 +286,7 @@ function showBackRoom(): void {
   teardownScreen?.();
   teardownScreen = undefined;
   app!.replaceChildren();
-  teardownScreen = mountAcquisitionScreen(app!, { onBack: () => showPubHub() });
+  teardownScreen = mountAcquisitionScreen(app!, { rail: railFor("backroom") });
 }
 
 function showSaveScreen(): void {
@@ -514,10 +531,7 @@ function startDeckBuilder(): void {
   teardownScreen = undefined;
   app!.replaceChildren();
   teardownScreen = mountDeckBuilderScreen(app!, {
-    onExit: () => {
-      refreshSelectedDeck();
-      showPubHub();
-    },
+    rail: railFor("decks"),
     onSelectDeck: (deck, name) => {
       selectedDeck = deck;
       selectedDeckName = name;
@@ -543,7 +557,7 @@ function showTournaments(): void {
     activeBracketTournamentId: tournamentState.active?.tournamentId ?? null,
     onEnter: (tournament) => enterTournament(tournament),
     onResume: (tournament) => showBracket(tournament, tournamentState.active!),
-    onBack: () => showPubHub(),
+    rail: railFor("chalkboard"),
   });
 }
 

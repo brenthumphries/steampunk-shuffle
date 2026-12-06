@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY, readKey, sitDownWith } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, readKey, sitDownWith, railTo } from "./helpers/game";
 
 // PT-33: a player had no way to exit a match in progress except finishing
 // it. Adds a "Leave Game" button while a match is in progress — omitted
@@ -122,7 +122,7 @@ test.describe("Leave Game (PT-33)", () => {
         localStorage.setItem(L("pub-state"), JSON.stringify({ checks: 100, totalWins: 0, opponents: {}, collection: [], lastDailyBonusDate: null }));
       });
       await page.reload();
-      await page.getByRole("button", { name: "The chalkboard" }).click();
+      await railTo(page, "Chalkboard");
       await page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" }).getByRole("button", { name: /Enter/ }).click();
       await page.getByRole("button", { name: /Play Quarterfinal/ }).click();
       await expect(page.getByText("Round 1 of 3")).toBeVisible();

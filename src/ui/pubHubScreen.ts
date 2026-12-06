@@ -6,6 +6,7 @@
 // the caller (src/main.ts) is the one that applies a match result via
 // src/pub/pubState.ts before remounting this screen.
 
+import { buildBottomRail, type RailNav } from "./bottomRail.ts";
 import { abilityLines, keywordChips } from "./cardText.ts";
 import { patronLine, tonightsPatrons, type Opponent, type OpponentTier } from "../pub/opponents.ts";
 import { today } from "../events/eventClock.ts";
@@ -40,15 +41,10 @@ export interface PubHubOptions {
   /** design.md §14.2: "Sara", pre-filled and editable. */
   playerName: string;
   onRenamePlayer: (name: string) => void;
-  onBuildDeck: () => void;
   /** `stakedCardId` is non-null when the player chose to stake it in a Bar Bet (design.md §11.5) before this match. */
   onStartMatch: (opponent: Opponent, stakedCardId: string | null) => void;
-  onOpenTournaments: () => void;
-  onOpenBackRoom: () => void;
-  onOpenSaveData: () => void;
-  /** Opens the Ledger Shelf (design.md §12.5). */
-  onOpenLedgers?: () => void;
-  onOpenHouseRules: () => void;
+  /** The bar rail (docs/plans/ux-refit.md): Chalkboard, Back room, Decks and the Ledger sheet live there now. */
+  rail?: RailNav;
   /** Set once the Booth host has arrived (hostMet); absent before that, and the hub shows nothing of the Booth. */
   onOpenBooth?: () => void;
   /** Set while an event's Advent Cabinet is live (src/events/advent.ts); the hub shows the brass cabinet behind the bar. */
@@ -501,8 +497,9 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
     const omenToday = options.onOpenBooth ? todaysOmen(pub, today()) : null;
     if (omenToday) screen.appendChild(el("div", "omen-chip", omenChipText(omenToday)));
 
-    // PT-15: what to do next (play someone) comes before the pub-slang
-    // button row, not buried under five of them.
+    screen.appendChild(el("p", "taproom-deck", `Deck: ${options.deckName}`));
+
+    // PT-15: what to do next (play someone) comes first; the other places are on the rail.
     screen.appendChild(el("h2", "patron-section-title", "Tonight's patrons"));
     const hint = lockedVisitorHint(pub.totalWins, today());
     if (hint) screen.appendChild(el("p", "patron-notice", `Sir Charles: "${hint}"`));
@@ -529,40 +526,11 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
       }
     }
 
-    const deckRow = el("div", "pub-hub-deck-row");
-    deckRow.appendChild(el("span", "taproom-deck", `Deck: ${options.deckName}`));
-    const deckBtn = el("button", "taproom-button taproom-button--secondary", "Build a deck");
-    deckBtn.type = "button";
-    deckBtn.addEventListener("click", options.onBuildDeck);
-    deckRow.appendChild(deckBtn);
-    screen.appendChild(deckRow);
-
-    // PT-15: each button now names what it actually does, since "the
-    // chalkboard" and "the back room" mean nothing to a newcomer yet.
-    const actionTiles = el("div", "pub-hub-actions");
-    actionTiles.appendChild(buildActionTile("The chalkboard", "Tournaments", options.onOpenTournaments));
-    actionTiles.appendChild(buildActionTile("The back room", "Lost & Found, Pawnbroker, Tinker's Bench", options.onOpenBackRoom));
-    if (options.onOpenBooth) actionTiles.appendChild(buildActionTile("The Fortune-teller's Booth", "One tarot reading a day", options.onOpenBooth));
-    screen.appendChild(actionTiles);
-
-    // PT-15: House Rules stays a real button; "Save & data" sinks to a
-    // smaller, lower-priority link beside it rather than its own row.
-    const secondaryRow = el("div", "pub-hub-secondary-row");
-    const houseRulesBtn = el("button", "taproom-button taproom-button--secondary", "House Rules");
-    houseRulesBtn.type = "button";
-    houseRulesBtn.addEventListener("click", options.onOpenHouseRules);
-    secondaryRow.appendChild(houseRulesBtn);
-    const saveDataBtn = el("button", "taproom-button taproom-button--tertiary", "Save & data");
-    saveDataBtn.type = "button";
-    saveDataBtn.addEventListener("click", options.onOpenSaveData);
-    secondaryRow.appendChild(saveDataBtn);
-    if (options.onOpenLedgers) {
-      const ledgersBtn = el("button", "taproom-button taproom-button--tertiary", "Ledgers");
-      ledgersBtn.type = "button";
-      ledgersBtn.addEventListener("click", options.onOpenLedgers);
-      secondaryRow.appendChild(ledgersBtn);
+    if (options.onOpenBooth) {
+      const actionTiles = el("div", "pub-hub-actions");
+      actionTiles.appendChild(buildActionTile("The Fortune-teller's Booth", "One tarot reading a day", options.onOpenBooth));
+      screen.appendChild(actionTiles);
     }
-    screen.appendChild(secondaryRow);
 
     if (eventWeather(today()) === "snow") screen.prepend(buildSnow());
     // The real moon in the window (design.md §5.17); a tap slides over a beer mat naming the phase.
@@ -571,6 +539,7 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
       render();
     }));
     root.appendChild(screen);
+    if (options.rail) root.appendChild(buildBottomRail(options.rail));
     if (revealQueue[0]) root.appendChild(buildRevealOverlay(revealQueue[0]));
     else if (stakePrompt) root.appendChild(buildStakeOverlay(stakePrompt));
     else if (patronSheet) root.appendChild(buildPatronSheet(patronSheet));

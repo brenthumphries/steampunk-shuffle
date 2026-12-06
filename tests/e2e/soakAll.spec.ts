@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { legendsInTown, OPPONENTS } from "../../src/pub/opponents";
-import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors, sitDownWith, writeKey } from "./helpers/game";
+import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors, sitDownWith, writeKey, railTo } from "./helpers/game";
 
 // One real match, played by the autopilot through the real UI, against every
 // opponent in the game: all 15 everyday opponents, the five Hallowe'en
@@ -72,14 +72,14 @@ test("plays out against Spring-Heeled Jack, seated in The All Hallows' Wake", as
   const log = watchErrors(page);
   await page.clock.setFixedTime(noonOn(2026, 10, 25));
   await openWithSave(page, { tutorialDone: true, pub: PUB });
-  await page.getByRole("button", { name: "The chalkboard" }).click();
+  await railTo(page, "Chalkboard");
   await page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" }).getByRole("button", { name: /Enter/ }).click();
   // Seat Jack in the quarterfinal: the bracket draws him at random otherwise.
   const state = (await readKey<{ active: { playerMatches: { opponentId: string }[] } }>(page, "tournament-state"))!;
   state.active.playerMatches[0]!.opponentId = "spring-heeled-jack";
   await writeKey(page, "tournament-state", state);
   await page.reload();
-  await page.getByRole("button", { name: "The chalkboard" }).click();
+  await railTo(page, "Chalkboard");
   await page.getByRole("button", { name: "Resume" }).click();
   await page.getByRole("button", { name: /Play Quarterfinal/ }).click();
   await expect(page.locator(".overlay--coin-toss")).toBeVisible();

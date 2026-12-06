@@ -3509,10 +3509,10 @@ body {
 
 @keyframes sheet-rise {
   from {
-    transform: translateY(100%);
+    opacity: 0;
   }
   to {
-    transform: translateY(0);
+    opacity: 1;
   }
 }
 
@@ -3769,4 +3769,115 @@ h1,
   .hub-advent:active {
     transform: none;
   }
+}
+
+/* -- The bar rail (docs/plans/ux-refit.md phase 4) ----------------------
+   A flex item at the end of #app, bled out past #app's padding to the
+   screen edges, with the home indicator's inset inside it. */
+
+.bottom-rail {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0.5rem calc(-1 * max(1rem, env(safe-area-inset-right))) calc(-1 * max(1rem, env(safe-area-inset-bottom)))
+    calc(-1 * max(1rem, env(safe-area-inset-left)));
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: linear-gradient(#5a3c17, #2d1d0b);
+  border-top: 3px solid #e0a64a;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 230, 170, 0.35),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.4),
+    0 -4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.bottom-rail-stop {
+  min-height: 56px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 0 8px;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #d9c39a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-rail-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-rail-stop[aria-current="page"] {
+  color: #fff1c9;
+  background: radial-gradient(60% 70% at 50% 0, rgba(246, 220, 148, 0.35), transparent);
+}
+
+.bottom-rail-stop:active {
+  filter: brightness(0.8);
+}
+
+.bottom-rail-stop:focus-visible {
+  outline: 2px solid var(--brass-hi);
+  outline-offset: -4px;
+}
+
+.ledger-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* A screen's main action, pinned to the bottom of its scroll area, just above the rail. */
+.action-tray {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 0.7rem 0 0.2rem;
+  background: linear-gradient(rgba(26, 18, 11, 0), rgba(26, 18, 11, 0.92) 30%);
+}
+
+.action-tray > .action-button {
+  flex: 1;
+  max-width: 22rem;
+  font-size: 1rem;
+}
+
+/* A screen followed by the rail shares #app's height with it, not 100%. */
+#app > :has(~ .bottom-rail) {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.screen-header-spacer {
+  min-width: var(--tap-min);
+}
+
+.deck-meter-tray .legality-panel {
+  flex: 1;
+  max-width: 26rem;
+  background: rgba(26, 18, 11, 0.96);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.deck-meter-tray .legality-reasons {
+  max-height: 4.5em;
+  overflow-y: auto;
 }

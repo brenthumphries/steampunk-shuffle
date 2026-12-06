@@ -383,3 +383,16 @@ export async function sitDownWith(page: Page, name: string): Promise<void> {
   await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: `Sit down with ${name}` }).click();
 }
+
+export type RailStop = "Taproom" | "Chalkboard" | "Back room" | "Decks";
+
+/** Taps a stop on the bar rail along the bottom of the four top-level screens (docs/plans/ux-refit.md). */
+export async function railTo(page: Page, stop: RailStop): Promise<void> {
+  await page.locator(".bottom-rail").getByRole("button", { name: stop, exact: true }).click();
+}
+
+/** Opens the rail's Ledger sheet and taps one of its items. */
+export async function ledgerMenu(page: Page, item: "House Rules" | "Save & data" | "Ledgers"): Promise<void> {
+  await page.locator(".bottom-rail").getByRole("button", { name: "Ledger", exact: true }).click();
+  await page.getByRole("dialog", { name: "The ledger" }).getByRole("button", { name: item, exact: true }).click();
+}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sitDownWith } from "./helpers/game";
+import { sitDownWith, railTo } from "./helpers/game";
 
 // Seasonal events (seasonal-events-plan.md §5): with the dev clock set by
 // `?now=YYYY-MM-DD&preview=1` (the e2e server is a production build, where
@@ -103,7 +103,7 @@ test.describe("seasonal events: Hallowe'en at the Bridge", () => {
 test.describe("seasonal events: The All Hallows' Wake", () => {
   async function openChalkboardOn(page: Page, date: string, totalWins: number, checks: number): Promise<void> {
     await openHubOnWithChecks(page, date, totalWins, checks);
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.getByText("The Chalkboard")).toBeVisible();
   }
 

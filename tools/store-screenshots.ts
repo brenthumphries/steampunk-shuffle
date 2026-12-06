@@ -392,7 +392,7 @@ export const SHOTS: Shot[] = [
     shows: `The deck builder open on "${DECK_NAME}" (${DECK_LEGALITY.totalCards}/20 cards, ${DECK_LEGALITY.totalPoints}/60 points, legal), filtered to the Foundry and the cards the player owns.`,
     take: async (browser, size) => {
       const page = await openSeeded(browser, size, COMMON_SEED);
-      await page.getByRole("button", { name: "Build a deck" }).click();
+      await page.locator(".bottom-rail").getByRole("button", { name: "Decks", exact: true }).click();
       await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
       await page.getByRole("combobox").first().selectOption("foundry");
       await page.getByLabel("Owned only").check();
@@ -405,7 +405,7 @@ export const SHOTS: Shot[] = [
     shows: "The chalkboard: the Tuesday Knockout and the Peelers' Cup open to enter, the Reichenbach Open locked, each with its entry rule, cost and prize. No Birthday Invitational.",
     take: async (browser, size) => {
       const page = await openSeeded(browser, size, COMMON_SEED);
-      await page.getByRole("button", { name: "The chalkboard" }).click();
+      await page.locator(".bottom-rail").getByRole("button", { name: "Chalkboard", exact: true }).click();
       await settle(page, ".tournament-row");
       return page;
     },
@@ -415,7 +415,7 @@ export const SHOTS: Shot[] = [
     shows: "The Tuesday Knockout bracket: the quarterfinal won against Dodgy Reg Farrow, the semifinal against Ada Lovelace next, the final against Charles Dickens.",
     take: async (browser, size) => {
       const page = await openSeeded(browser, size, { ...COMMON_SEED, "steampunk-shuffle:tournament-state": bracketState() });
-      await page.getByRole("button", { name: "The chalkboard" }).click();
+      await page.locator(".bottom-rail").getByRole("button", { name: "Chalkboard", exact: true }).click();
       await page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" }).getByRole("button", { name: "Resume" }).click();
       await settle(page, ".bracket-stage");
       return page;

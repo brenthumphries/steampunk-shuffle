@@ -7,6 +7,7 @@
 // Bar Bet (§11.5) isn't here — it's a pre-match step, wired into
 // src/ui/pubHubScreen.ts instead, since it needs an opponent in play.
 
+import { buildBottomRail, type RailNav } from "./bottomRail.ts";
 import { buildScreenHeader } from "./screenHeader.ts";
 import { abilityLines, keywordChips } from "./cardText.ts";
 import { buildCardZoomOverlay } from "./cardZoom.ts";
@@ -21,7 +22,8 @@ import { lostAndFoundExtraAvailable, lostAndFoundUpgradeActive, markOneShotUsed,
 import { today } from "../events/eventClock.ts";
 
 export interface AcquisitionScreenOptions {
-  onBack: () => void;
+  /** The bar rail (docs/plans/ux-refit.md): the way back to the taproom and everywhere else. */
+  rail: RailNav;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -262,7 +264,7 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
     screen.style.setProperty("--scene-bg", `url(${artUrl("background-the-cellar")})`);
 
     screen.appendChild(
-      buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack }, title: "The Back Room", titleClass: "backroom-title", checks: pub.checks }),
+      buildScreenHeader({ title: "The Back Room", titleClass: "backroom-title", checks: pub.checks }),
     );
 
     screen.appendChild(buildLostAndFoundSection());
@@ -270,6 +272,7 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
     screen.appendChild(buildTinkersBenchSection());
 
     root.appendChild(screen);
+    root.appendChild(buildBottomRail(options.rail));
     if (revealCardId) root.appendChild(buildRevealOverlay(revealCardId));
     if (zoomedCardId) {
       const card = ACQUIRABLE_CARDS_BY_ID.get(zoomedCardId);

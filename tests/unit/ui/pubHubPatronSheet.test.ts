@@ -17,12 +17,7 @@ function mount(onStartMatch: (o: Opponent, staked: string | null) => void): HTML
     deckName: "The Village Constable",
     playerName: "Sara",
     onRenamePlayer: () => {},
-    onBuildDeck: () => {},
     onStartMatch,
-    onOpenTournaments: () => {},
-    onOpenBackRoom: () => {},
-    onOpenSaveData: () => {},
-    onOpenHouseRules: () => {},
   });
   return root;
 }
