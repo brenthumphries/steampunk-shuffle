@@ -74,7 +74,7 @@ and three deck-locals (prompt sheet 7 written, images not yet generated).
   the app target may need a `PrivacyInfo.xcprivacy` for `@capacitor/preferences` (see `docs/testflight-checklist.md`).
 
 - **Store listing (2026-10-14, ATT-35): `docs/store-listing.md` holds every App Store field with its count, and `npm run
-  store-screenshots` (`tools/store-screenshots.ts`) writes six shots at 1206x2622 and 1320x2868 to `art/store-screenshots/`.**
+  store-screenshots` (`tools/store-screenshots.ts`) writes six shots at 1206x2622 and 1320x2868 to `art/store-screenshots/`.** `-- --chromium` runs it where WebKit isn't installed (the shots then come from Chromium).
   Nothing is submitted. The shots run from a seeded save on a fixed clock of 22 September: the Birthday Invitational's
   trigger fires on 30 October *and every later day*, so a November date puts it and the Landlady on the chalkboard. The
   tool scans each screen for the High-risk names in `docs/app-store-readiness.md`, the gift touches and the pub cats, and

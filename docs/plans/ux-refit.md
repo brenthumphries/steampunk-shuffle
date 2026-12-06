@@ -82,7 +82,7 @@ new button picks the right look from its existing class.
 - E2e: `railTo(page, stop)` and `ledgerMenu(page, item)` in
   `tests/e2e/helpers/game.ts`. The patron sheet now fades in rather than
   sliding, because a moving button failed Playwright's stability check.
-- Store screenshots not yet retaken (`npm run store-screenshots`).
+- Store screenshots retaken after phase 5 (Chromium; see the log).
 
 ## Phase 5: flourishes (done 2026-12-06)
 
