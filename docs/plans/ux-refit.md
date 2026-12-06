@@ -84,11 +84,22 @@ new button picks the right look from its existing class.
   sliding, because a moving button failed Playwright's stability check.
 - Store screenshots not yet retaken (`npm run store-screenshots`).
 
-## Phase 5: flourishes (Option C)
+## Phase 5: flourishes (done 2026-12-06)
 
-- Galvanometer needle for the score race in a match.
-- Telegraph-key primary for Play.
-- Pawn tickets in the Pawnbroker, chalk lettering on the chalkboard.
+- **Galvanometer** (`src/ui/galvanometer.ts`): a brass-cased needle gauge to
+  the right of the Location slot, between the boards. Level is centre; the
+  needle leans toward "YOU" or "THEM" and pins at a 15-point lead
+  (`GALVO_FULL_SCALE`). It swings from where it last stood with a slight
+  overshoot (none under reduced motion) and reads "You lead by N" to a screen
+  reader. The score text beside each side stays.
+- **Telegraph key:** the match's Play confirm is a bakelite knob on a brass
+  lever (`.telegraph-key`) that presses down 3px.
+- **Pawn tickets:** each Pawnbroker card is a cream ticket with a red number
+  (`pawnTicketNumber`, stable per card) and notches on the perforation line.
+  "Take my Checks — 15" fits on one line now.
+- **Chalk lettering:** the chalkboard's list is a slate in a wooden frame, with
+  chalk-white names and pale-yellow prizes. No extra font: Cinzel plus text
+  shadow.
 
 ## Timing
 

@@ -41,6 +41,13 @@ function capitalize(s: string): string {
   return s.length === 0 ? s : s[0]!.toUpperCase() + s.slice(1);
 }
 
+/** A pawn ticket's four-digit number: the same card always gets the same ticket. */
+export function pawnTicketNumber(cardId: string): string {
+  let h = 0;
+  for (const ch of cardId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return String(h % 10000).padStart(4, "0");
+}
+
 function cardDisplayName(cardId: string): string {
   if (cardId.startsWith("foil:")) {
     const base = ACQUIRABLE_CARDS_BY_ID.get(cardId.slice(5));
@@ -140,8 +147,11 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
     const grid = el("div", "backroom-grid");
     for (const slot of pawnbrokerWindow(pub, today())) {
       const face = slot.card.faces[0];
-      const tile = el("div", "backroom-tile");
+      const tile = el("div", "backroom-tile pawn-ticket");
       tile.dataset.family = face.family;
+      const ticketNo = el("span", "pawn-ticket-number", `No. ${pawnTicketNumber(slot.card.id)}`);
+      ticketNo.setAttribute("aria-hidden", "true");
+      tile.appendChild(ticketNo);
       tile.appendChild(el("span", "backroom-tile-points", String(face.points)));
       tile.appendChild(el("span", "backroom-tile-name", face.name));
       tile.appendChild(el("span", "backroom-tile-meta", `${capitalize(face.type)} · ${slot.card.rarity}${slot.isPawned ? " · pawned" : ""}`));
@@ -156,7 +166,7 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
         render();
       });
       tile.appendChild(zoomBtn);
-      const btn = el("button", "action-button action-button--secondary", `Take my Checks — ${slot.price}`);
+      const btn = el("button", "action-button action-button--secondary action-button--small", `Take my Checks — ${slot.price}`);
       btn.type = "button";
       btn.disabled = !canAfford(pub, slot.price);
       btn.addEventListener("click", () => buy(slot));
