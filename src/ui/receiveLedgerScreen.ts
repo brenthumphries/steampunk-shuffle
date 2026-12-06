@@ -6,6 +6,7 @@
 // rule as deleting a ledger) or Keep both; when the shelf is full the player
 // picks one to replace the same way, or cancels.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { receiveLedger, exportLedger, planReceive, type LedgerEntry, type ReceiveChoice, listLedgers } from "../save/ledgers.ts";
 import { parseIncomingSave, type IncomingLedger, type LedgerFileSummary } from "../save/saveFile.ts";
 import { exportSaveFile, saveFileName } from "./saveExport.ts";
@@ -104,10 +105,7 @@ export function mountReceiveLedgerScreen(root: HTMLElement, options: ReceiveLedg
     if (torn) return;
     root.replaceChildren();
     const screen = el("div", "deck-builder ledger-shelf receive-screen");
-    const header = el("div", "deck-builder-header");
-    header.appendChild(button("Back", "action-button action-button--secondary", options.onBack));
-    header.appendChild(el("h1", "deck-builder-title", "Receive a ledger"));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Back", name: "Back", onClick: options.onBack }, title: "Receive a ledger", titleClass: "deck-builder-title" }));
 
     if (!parsed.ok) {
       screen.appendChild(el("p", "save-screen-status", parsed.error));

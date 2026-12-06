@@ -25,7 +25,6 @@ import { playAITurn, type Difficulty } from "../ai/aiOpponent.ts";
 import { abilityLines, describeAutoTarget, effectPromptLabel, keywordChips } from "./cardText.ts";
 import { buildCardZoomEl } from "./cardZoom.ts";
 import { currentStep, isReadyToConfirm, stagePlay, toChooserSelections, toggleTarget, type StagedPlay } from "../match/humanTurn.ts";
-import { hapticTap } from "../native/haptics.ts";
 import { buildTargetChooser } from "../match/targetChooser.ts";
 import { buildScryChooser, nextScryRequest } from "../match/scryPreview.ts";
 import { draftToChoice, moveWithin, startDraft, toggleZone, type ScryDraft } from "../match/scryDraft.ts";
@@ -733,7 +732,6 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
   }
 
   function commitHumanPlay(instanceId: string | undefined, chooser?: TargetChooser, scryAnswers: readonly ScryChoice[] = []): void {
-    hapticTap();
     const prevRoundCount = state.roundHistory.length;
     const hintSnapshot = captureHintSnapshot();
     const playedCard = instanceId === undefined ? undefined : state.players[HUMAN].hand.find((c) => c.instanceId === instanceId)?.card;

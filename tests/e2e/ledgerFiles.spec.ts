@@ -100,7 +100,7 @@ test.describe("ledger files", () => {
     await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
     await openSaveScreen(page);
     const sent = await sendLedger(page);
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
     await page.getByRole("button", { name: /Play Constable Tobias Mudd/ }).click();
     await playMatchToEnd(page, { seed: 3, stopAfterTaps: 4 });
     const before = await readKey(page, "active-match");

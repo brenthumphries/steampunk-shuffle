@@ -32,7 +32,7 @@ test.describe("card sleeves", () => {
     expect(slots!.slots[1]!.sleeveId).toBeUndefined();
 
     // A different slot has its own picker, on the default.
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Back to your decks" }).click();
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
     await expect(page.getByLabel("Sleeve")).toHaveValue("sleeve-the-bridge");
     expectNoErrors(errors);

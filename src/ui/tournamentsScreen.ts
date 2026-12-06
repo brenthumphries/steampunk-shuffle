@@ -3,6 +3,8 @@
 // its entry rule, and the entry point into a bracket. Same DOM-glue/
 // full-rebuild pattern as the other screens (src/ui/pubHubScreen.ts etc).
 
+import { loadPubState } from "../pub/pubState.ts";
+import { buildScreenHeader } from "./screenHeader.ts";
 import type { Deck } from "../cards/cardTypes.ts";
 import { today } from "../events/eventClock.ts";
 import { ACQUIRABLE_CARDS_BY_ID } from "../pub/acquirableCards.ts";
@@ -97,13 +99,9 @@ export function mountTournamentsScreen(root: HTMLElement, options: TournamentsSc
     root.replaceChildren();
     const screen = el("div", "tournaments-screen");
 
-    const header = el("div", "tournaments-header");
-    const backBtn = el("button", "taproom-button taproom-button--secondary", "Back to the bar");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", options.onBack);
-    header.appendChild(backBtn);
-    header.appendChild(el("h1", "tournaments-title", "The Chalkboard"));
-    screen.appendChild(header);
+    screen.appendChild(
+      buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack }, title: "The Chalkboard", titleClass: "tournaments-title", checks: loadPubState().checks }),
+    );
 
     // PT-18: nothing on this screen said what a tournament actually is.
     screen.appendChild(el("p", "tournaments-deck-line", "Three matches, single elimination, seven opponents drawn from the pool."));

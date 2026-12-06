@@ -159,6 +159,8 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
   const pub = loadPubState();
   let revealQueue: PendingReveal[] = [...(options.pendingReveals ?? [])];
   let stakePrompt: Opponent | undefined;
+  /** The patron whose sheet is open (UX baseline): a row tap opens it, and only its Sit down starts the match. */
+  let patronSheet: Opponent | undefined;
   let stakeSelection: StakeSelectionState = clearStakeSelection();
   let hintDismissed = false;
   let installDismissed = false;
@@ -196,43 +198,34 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
   }
 
   /**
-   * PT-21: tapping a patron always starts the match directly now — Bar Bet
-   * no longer interposes on every tap once the player owns anything
-   * stakeable. It's an opt-in "Bar bet" chip on the row instead (see
-   * `openBarBet` below).
+   * UX baseline (2026-12-06): a row tap opens the patron's sheet rather than
+   * starting the match, because the hub's other destinations sit below the
+   * list and a tap meant to stop a scroll used to start a game. PT-21 still
+   * holds: Bar bet never interposes; it is a second button beside Sit down.
    */
   function handlePatronTap(opponent: Opponent): void {
-    options.onStartMatch(opponent, null);
+    patronSheet = opponent;
+    render();
   }
 
-  function openBarBet(opponent: Opponent, event: Event): void {
-    event.stopPropagation();
+  function closePatronSheet(): void {
+    patronSheet = undefined;
+    render();
+  }
+
+  function openBarBet(opponent: Opponent): void {
+    patronSheet = undefined;
     stakePrompt = opponent;
     stakeSelection = clearStakeSelection();
     render();
   }
 
-  function buildPatronRow(opponent: Opponent): HTMLElement {
+  function offersBarBet(opponent: Opponent): boolean {
+    return canOfferBarBet(opponent, pub.totalWins) && stakeableCards(pub.collection).length > 0;
+  }
+
+  function buildPatronMeta(opponent: Opponent): HTMLElement {
     const record = pub.opponents[opponent.id];
-    const row = el("div", "patron-row");
-    row.tabIndex = 0;
-    row.setAttribute("role", "button");
-    row.setAttribute("aria-label", `Play ${opponent.name}`);
-
-    if (opponent.portraitArtId) {
-      const img = document.createElement("img");
-      img.src = artUrl(opponent.portraitArtId);
-      img.alt = "";
-      img.className = "patron-portrait";
-      row.appendChild(img);
-    } else {
-      row.appendChild(el("div", "patron-portrait patron-portrait--placeholder"));
-    }
-
-    const info = el("div", "patron-info");
-    info.appendChild(el("span", "patron-name", opponent.name));
-    info.appendChild(el("span", "patron-line", `"${patronLine(opponent, today())}"`));
-
     const meta = el("div", "patron-meta");
     meta.appendChild(el("span", `patron-tier patron-tier--${opponent.tier}`, TIER_LABEL[opponent.tier]));
     if (record && (record.wins > 0 || record.losses > 0)) {
@@ -247,16 +240,84 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
         meta.appendChild(el("span", "patron-reward", `First win: ${rewardName}`));
       }
     }
-    info.appendChild(meta);
+    return meta;
+  }
+
+  function buildPortrait(opponent: Opponent, className: string): HTMLElement {
+    if (!opponent.portraitArtId) return el("div", `${className} patron-portrait--placeholder`);
+    const img = document.createElement("img");
+    img.src = artUrl(opponent.portraitArtId);
+    img.alt = "";
+    img.className = className;
+    return img;
+  }
+
+  function buildPatronSheet(opponent: Opponent): HTMLElement {
+    const scrim = el("div", "sheet-scrim");
+    scrim.addEventListener("click", (event) => {
+      if (event.target === scrim) closePatronSheet();
+    });
+    const sheet = el("div", "patron-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", opponent.name);
+    sheet.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePatronSheet();
+    });
+
+    const top = el("div", "patron-sheet-top");
+    top.appendChild(buildPortrait(opponent, "patron-sheet-portrait"));
+    const info = el("div", "patron-info");
+    info.appendChild(el("h2", "patron-sheet-name", opponent.name));
+    info.appendChild(el("p", "patron-line", `"${patronLine(opponent, today())}"`));
+    info.appendChild(buildPatronMeta(opponent));
+    top.appendChild(info);
+    sheet.appendChild(top);
+
+    const actions = el("div", "patron-sheet-actions");
+    const sit = el("button", "action-button patron-sheet-play", "Sit down");
+    sit.type = "button";
+    sit.setAttribute("aria-label", `Sit down with ${opponent.name}`);
+    sit.addEventListener("click", () => options.onStartMatch(opponent, null));
+    actions.appendChild(sit);
+    if (offersBarBet(opponent)) {
+      const bet = el("button", "action-button action-button--secondary", "Bar bet");
+      bet.type = "button";
+      bet.setAttribute("aria-label", `Stake a card in a bar bet against ${opponent.name}`);
+      bet.addEventListener("click", () => openBarBet(opponent));
+      actions.appendChild(bet);
+    }
+    sheet.appendChild(actions);
+    const notNow = el("button", "text-button", "Not now");
+    notNow.type = "button";
+    notNow.addEventListener("click", closePatronSheet);
+    sheet.appendChild(notNow);
+
+    scrim.appendChild(sheet);
+    queueMicrotask(() => sit.focus({ preventScroll: true }));
+    return scrim;
+  }
+
+  function buildPatronRow(opponent: Opponent): HTMLElement {
+    const row = el("div", "patron-row");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-haspopup", "dialog");
+    row.setAttribute("aria-label", opponent.name);
+    row.appendChild(buildPortrait(opponent, "patron-portrait"));
+
+    const info = el("div", "patron-info");
+    info.appendChild(el("span", "patron-name", opponent.name));
+    info.appendChild(el("span", "patron-line", `"${patronLine(opponent, today())}"`));
+
+    info.appendChild(buildPatronMeta(opponent));
     row.appendChild(info);
 
-    // PT-21: an opt-in chip, not an automatic prompt on every tap.
-    if (canOfferBarBet(opponent, pub.totalWins) && stakeableCards(pub.collection).length > 0) {
-      const barBetBtn = el("button", "patron-barbet-chip", "Bar bet");
-      barBetBtn.type = "button";
-      barBetBtn.setAttribute("aria-label", `Stake a card in a bar bet against ${opponent.name}`);
-      barBetBtn.addEventListener("click", (event) => openBarBet(opponent, event));
-      row.appendChild(barBetBtn);
+    // PT-21's chip is now a marker: the sheet holds the Bar bet button.
+    if (offersBarBet(opponent)) {
+      const tag = el("span", "patron-barbet-chip", "Bar bet");
+      tag.setAttribute("aria-hidden", "true");
+      row.appendChild(tag);
     }
 
     row.addEventListener("click", () => handlePatronTap(opponent));
@@ -512,6 +573,7 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
     root.appendChild(screen);
     if (revealQueue[0]) root.appendChild(buildRevealOverlay(revealQueue[0]));
     else if (stakePrompt) root.appendChild(buildStakeOverlay(stakePrompt));
+    else if (patronSheet) root.appendChild(buildPatronSheet(patronSheet));
     if (moonMat !== null) {
       root.appendChild(buildBeerMat(moonMat, () => {
         moonMat = null;

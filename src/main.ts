@@ -1,4 +1,5 @@
 import "./style.css";
+import { installButtonHaptics } from "./native/haptics.ts";
 import type { Card, Deck } from "./cards/cardTypes.ts";
 import { ALL_CARDS } from "./cards/data/index.ts";
 import { starterDeck } from "./cards/data/decks/starterDeck.ts";
@@ -55,6 +56,7 @@ const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) {
   throw new Error("#app root element is missing from index.html");
 }
+installButtonHaptics(app);
 
 // Every card a saved deck or a prize can name — the labeled 60 plus reward and event cards (src/decks/cardCatalog.ts).
 const cardsById: ReadonlyMap<string, Card> = deckCardsById();

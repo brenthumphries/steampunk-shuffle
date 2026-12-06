@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { EVENT_CARDS } from "../../src/cards/data/eventCards";
-import { SEASONS_SEEN, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readBracket, readKey, readPub, resumeFinishedTournamentMatch, START, watchErrors } from "./helpers/game";
+import { SEASONS_SEEN, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readBracket, readKey, readPub, resumeFinishedTournamentMatch, START, watchErrors, sitDownWith } from "./helpers/game";
 
 // ATT-26: the birthday itself, and the day Hallowe'en switches off. The clock
 // is Playwright's (`page.clock.setFixedTime`), so the app reads the date the
@@ -104,12 +104,12 @@ test.describe("her birthday, Oct 30 2026", () => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
     for (const name of ["Mr Griffin, the Unseen", "The Clockwork Pharaoh", "The Carpathian Count", "The Hampstead Wolf", "The Galvanic Creature"]) {
-      await expect(page.getByRole("button", { name: `Play ${name}` })).toBeVisible();
+      await expect(page.getByRole("button", { name: name, exact: true })).toBeVisible();
     }
     await expect(page.getByText(/Odd folk on the cellar stairs/)).toHaveCount(0);
     await expect.poll(() => sceneBackground(page)).toContain("background-the-taproom-halloween");
     await expectArtLoaded(page);
-    await page.getByRole("button", { name: "Play The Carpathian Count" }).click();
+    await sitDownWith(page, "The Carpathian Count");
     await expect(page.locator(".side-name").first()).toHaveText("The Carpathian Count");
     expectNoErrors(log);
   });
@@ -221,7 +221,7 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     await page.clock.setFixedTime(HALLOWEEN_NIGHT);
     await openWithSave(page, { tutorialDone: true, pub: { ...PUB, collection: owned } });
     // Last night of the event: everything is still there.
-    await expect(page.getByRole("button", { name: "Play The Galvanic Creature" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "The Galvanic Creature", exact: true })).toBeVisible();
     await expect.poll(() => sceneBackground(page)).toContain("halloween");
 
     await page.clock.setFixedTime(NOVEMBER_FIRST);

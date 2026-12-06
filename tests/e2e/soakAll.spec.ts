@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { legendsInTown, OPPONENTS } from "../../src/pub/opponents";
-import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors } from "./helpers/game";
+import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors, sitDownWith, writeKey } from "./helpers/game";
 
 // One real match, played by the autopilot through the real UI, against every
 // opponent in the game: all 15 everyday opponents, the five Hallowe'en
@@ -39,7 +39,7 @@ for (const opponent of EVERYDAY) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(opponent.tier === "legend" ? dayWithLegend(opponent.id) : noonOn(2026, 11, 5));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const started = Date.now();
     const result = await playMatchToEnd(page, { seed: opponent.id.length * 31 });
@@ -57,7 +57,7 @@ for (const opponent of VISITORS) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(noonOn(2026, 10, 20));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const started = Date.now();
     const result = await playMatchToEnd(page, { seed: opponent.id.length * 17 });
@@ -101,7 +101,7 @@ for (let n = 0; n < REPEAT; n += 1) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(opponent.tier === "legend" ? dayWithLegend(opponent.id) : noonOn(2026, 11, 5));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const result = await playMatchToEnd(page, { seed: 1000 + n * 13 });
     console.log(`repeat ${n + 1}: ${opponent.id} ${result.outcome}, ${result.taps} taps`);

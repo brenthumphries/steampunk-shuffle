@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DAILY_BONUS_CHECKS, LOSE_CHECKS, WIN_CHECKS } from "../../src/pub/pubState";
-import { readBracket, resumeFinishedTournamentMatch } from "./helpers/game";
+import { readBracket, resumeFinishedTournamentMatch, sitDownWith } from "./helpers/game";
 import { SEASONS_SEEN, collectReveals, dismissHubHint, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors } from "./helpers/game";
 
 // Pre-TestFlight soak (ATT-26): long, real-UI runs of the paths a player
@@ -82,6 +82,7 @@ test.describe("soak", () => {
       const name = (await row.locator(".patron-name").textContent()) ?? tier;
       seen.push(`${tier}: ${name}`);
       await row.click();
+      await page.getByRole("button", { name: /^Sit down with / }).click();
       await expect(page.locator(".overlay--coin-toss")).toBeVisible();
 
       const result = await playMatchToEnd(page, { seed: 100 + index });
@@ -145,7 +146,7 @@ test.describe("soak", () => {
     await expect(page.getByText(/20\/20 cards/)).toBeVisible();
 
     await page.getByLabel("Deck name").fill("Soak Test Deck");
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Back to your decks" }).click();
     const row = page.locator(".deck-slot-row").nth(2);
     await expect(row.getByText("Soak Test Deck")).toBeVisible();
     if (await row.getByText("Not legal").isVisible()) {
@@ -154,15 +155,15 @@ test.describe("soak", () => {
       await row.locator(".deck-slot-info").click();
       await page.getByRole("button", { name: "Remove one Sergeant Pike" }).click();
       await page.getByRole("button", { name: "Add one Constable on the Beat" }).click();
-      await page.getByRole("button", { name: "Done" }).click();
+      await page.getByRole("button", { name: "Back to your decks" }).click();
     }
     await expect(row.getByText("Legal")).toBeVisible();
     await row.getByRole("button", { name: "Select" }).click();
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
     await expect(page.getByText("Deck: Soak Test Deck")).toBeVisible();
 
     // The edited deck is the one dealt: the match save names it and holds exactly 20 cards.
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await page.locator(".overlay--coin-toss button", { hasText: "Continue" }).click();
     const save = await readKey<{ humanDeckName: string; humanDeck: { quantity: number }[] }>(page, "active-match");
     expect(save?.humanDeckName).toBe("Soak Test Deck");
@@ -183,7 +184,7 @@ test.describe("soak", () => {
   test("Leave Game partway through a pickup match pays a loss and clears the resume save", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true });
-    await page.getByRole("button", { name: "Play Old Nell Ashby" }).click();
+    await sitDownWith(page, "Old Nell Ashby");
     await page.locator(".overlay--coin-toss button", { hasText: "Continue" }).click();
     await playMatchToEnd(page, { seed: 11, stopAfterTaps: 6 });
 

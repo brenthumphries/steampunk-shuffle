@@ -3251,3 +3251,331 @@ body {
 .hub-moon--full {
   filter: drop-shadow(0 0 0.55rem rgba(246, 236, 190, 0.85));
 }
+
+/* ---------------------------------------------------------------------
+   UX baseline (2026-12-06): one header, three button tiers, pressed
+   states, 44pt hit areas, the patron sheet and themed form controls.
+   The brass look and the display face come with the bar-rail refit.
+--------------------------------------------------------------------- */
+
+:root {
+  --tap-min: 44px;
+}
+
+.screen-header {
+  display: grid;
+  grid-template-columns: minmax(var(--tap-min), auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+}
+
+.screen-header-title {
+  min-width: 0;
+  text-align: center;
+}
+
+.screen-header-title h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.15;
+  color: var(--amber);
+  text-wrap: balance;
+}
+
+.screen-header-title .deck-name-input {
+  width: 100%;
+}
+
+.screen-header-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: var(--tap-min);
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: var(--tap-min);
+  padding: 0 0.5rem 0 0.2rem;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.back-button-chevron {
+  font-size: 1.7rem;
+  line-height: 1;
+  margin-top: -0.15rem;
+  color: var(--amber);
+}
+
+.deck-builder-subtitle {
+  align-self: center;
+  margin: -0.4rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Tiers: .action-button is the one primary action on a screen or sheet;
+   --secondary is for repeated actions in a list and the alternatives;
+   .text-button is for leaving or declining. */
+.action-button,
+.taproom-button {
+  min-height: var(--tap-min);
+}
+
+.action-button--small {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.text-button {
+  min-height: var(--tap-min);
+  padding: 0 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  opacity: 0.75;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Pressed states: a phone has no hover, so this is the only feedback a tap
+   gets before the next screen draws. */
+.action-button,
+.taproom-button,
+.hub-action-tile,
+.back-button,
+.text-button,
+.deck-card-btn,
+.mute-toggle,
+.leave-game-button,
+.scry-arrow,
+.patron-row,
+.hub-advent {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button:active:not(:disabled),
+.taproom-button:active:not(:disabled),
+.hub-action-tile:active,
+.deck-card-btn:active:not(:disabled),
+.scry-arrow:active:not(:disabled),
+.hub-advent:active {
+  transform: translateY(2px);
+  filter: brightness(0.82);
+}
+
+.back-button:active,
+.text-button:active,
+.mute-toggle:active,
+.leave-game-button:active {
+  filter: brightness(0.75);
+  background: rgba(242, 230, 208, 0.08);
+}
+
+.patron-row:active {
+  filter: brightness(0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-button:active:not(:disabled),
+  .taproom-button:active:not(:disabled),
+  .hub-action-tile:active,
+  .deck-card-btn:active:not(:disabled),
+  .scry-arrow:active:not(:disabled),
+  .hub-advent:active {
+    transform: none;
+  }
+}
+
+/* 44pt hit areas without changing how the small controls look. */
+.card-zoom-btn::after,
+.deck-card-zoom-btn::after,
+.backroom-tile-zoom-btn::after,
+.mute-toggle::after,
+.leave-game-button::after,
+.beer-mat-dismiss::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+
+.mute-toggle,
+.leave-game-button,
+.beer-mat-dismiss {
+  position: relative;
+}
+
+.deck-card-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.1rem;
+}
+
+/* The Bar bet chip on a patron row is a marker now; the sheet holds the button. */
+.patron-barbet-chip {
+  cursor: inherit;
+}
+
+/* -- Patron sheet ------------------------------------------------------ */
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(10, 6, 2, 0.6);
+}
+
+.patron-sheet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: #241a10;
+  border-top: 1px solid var(--amber);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.patron-sheet-top {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.patron-sheet-portrait {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--amber);
+}
+
+.patron-sheet-portrait.patron-portrait--placeholder {
+  background: radial-gradient(circle at 40% 35%, #5a4630, #241a10);
+}
+
+.patron-sheet-name {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.patron-sheet .patron-line {
+  white-space: normal;
+}
+
+.patron-sheet-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.patron-sheet-actions .action-button {
+  flex: 1;
+  font-size: 1rem;
+}
+
+.patron-sheet > .text-button {
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .patron-sheet {
+    animation: sheet-rise 0.18s ease-out;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* -- Themed form controls ---------------------------------------------- */
+
+.deck-filter-select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: var(--tap-min);
+  padding: 0.4rem 2rem 0.4rem 0.7rem;
+  border-color: rgba(200, 134, 44, 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c8862c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+.deck-filter-owned-only {
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+.deck-filter-owned-only input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  border: 1px solid var(--amber);
+  border-radius: 0.25rem;
+  background: #241a10;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.deck-filter-owned-only input[type="checkbox"]::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background: var(--amber);
+  transform: scale(0);
+  transition: transform 0.08s ease-out;
+}
+
+.deck-filter-owned-only input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+.deck-filter-owned-only input[type="checkbox"]:focus-visible,
+.deck-filter-select:focus-visible,
+.back-button:focus-visible,
+.text-button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.deck-slot-in-use {
+  flex: none;
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--amber);
+}

@@ -35,9 +35,9 @@ test.describe("deck builder (plan step 2.2)", () => {
     const firstRow = page.locator(".deck-slot-row").first();
     await expect(firstRow.getByText("The Village Constable")).toBeVisible();
     await expect(firstRow.getByText("Legal")).toBeVisible();
-    await expect(firstRow.getByRole("button", { name: "Selected" })).toBeVisible();
+    await expect(firstRow.getByText("In use")).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
     await expect(page.getByText("Deck: The Village Constable")).toBeVisible();
   });
 
@@ -63,15 +63,15 @@ test.describe("deck builder (plan step 2.2)", () => {
     const nameInput = page.getByLabel("Deck name");
     await nameInput.fill("Brent's Deck");
 
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Back to your decks" }).click();
     const row = page.locator(".deck-slot-row").nth(1);
     await expect(row.getByText("Brent's Deck")).toBeVisible();
     await expect(row.getByText("Legal")).toBeVisible();
 
     await row.getByRole("button", { name: "Select" }).click();
-    await expect(row.getByRole("button", { name: "Selected" })).toBeVisible();
+    await expect(row.getByText("In use")).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
     await expect(page.getByText("Deck: Brent's Deck")).toBeVisible();
 
     // The renamed, saved, selected deck persists across a reload.

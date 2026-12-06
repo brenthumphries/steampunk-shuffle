@@ -5,6 +5,7 @@
 // progress needs no extra save, since it is written on every move
 // (src/save/activeMatch.ts) and resumes when the player switches back.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { MAX_LEDGERS, canCreateLedger, createLedger, deleteLedger, exportLedger, listLedgers, renameLedger, switchLedger, type LedgerEntry, LEDGER_NAME_MAX } from "../save/ledgers.ts";
 import { exportSaveFile, saveFileName } from "./saveExport.ts";
 
@@ -150,10 +151,7 @@ export function mountLedgerShelfScreen(root: HTMLElement, options: LedgerShelfOp
     const { ledgers, activeId } = listLedgers();
 
     const screen = el("div", "deck-builder ledger-shelf");
-    const header = el("div", "deck-builder-header");
-    header.appendChild(button("Back", "action-button action-button--secondary", options.onBack));
-    header.appendChild(el("h1", "deck-builder-title", "The Ledger Shelf"));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Back", name: "Back", onClick: options.onBack }, title: "The Ledger Shelf", titleClass: "deck-builder-title" }));
     screen.appendChild(el("p", "save-screen-copy", `Each ledger is a separate game with its own wins, cards and decks. The shelf holds ${MAX_LEDGERS}.`));
 
     const shelf = el("div", "ledger-books");

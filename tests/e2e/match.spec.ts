@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, sitDownWith } from "./helpers/game";
 
 // Plan step 2.1's exit check: "full match playable on your phone" at the
 // 402×874 iPhone 17 viewport (playwright.config.ts's only project). These
@@ -79,7 +79,7 @@ test.describe("match screen (plan step 2.1)", () => {
   });
 
   test("staging a card shows Play/Cancel before it commits, and Cancel takes it back (design.md §6.4)", async ({ page }) => {
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await dismissCoinToss(page);
     await expect(page.getByText("Round 1 of 3")).toBeVisible();
 
@@ -113,7 +113,7 @@ test.describe("match screen (plan step 2.1)", () => {
   });
 
   test("playing a card commits it to the board and the match keeps moving", async ({ page }) => {
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await dismissCoinToss(page);
 
     // Whoever leads might play an on-play-ability card first, holding on a
@@ -141,7 +141,7 @@ test.describe("match screen (plan step 2.1)", () => {
   });
 
   test("card zoom opens a full-card detail overlay and closes on tap-away", async ({ page }) => {
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await dismissCoinToss(page);
 
     const zoomBtn = page.locator(".hand-row .card-zoom-btn").first();
@@ -157,7 +157,7 @@ test.describe("match screen (plan step 2.1)", () => {
   });
 
   test("reloading mid-match resumes it instead of restarting (plan step 2.6, design.md §12.4)", async ({ page }) => {
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await dismissCoinToss(page);
 
     // Whoever leads might play an on-play-ability card first, holding on a

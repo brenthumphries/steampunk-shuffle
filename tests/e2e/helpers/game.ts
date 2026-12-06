@@ -377,3 +377,9 @@ export async function resumeFinishedTournamentMatch(page: Page, winner: "A" | "B
   await page.reload();
   return slot.opponentId;
 }
+
+/** Taps a patron's row on the hub, then Sit down on the sheet it opens (UX baseline, 2026-12-06). */
+export async function sitDownWith(page: Page, name: string): Promise<void> {
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.getByRole("button", { name: `Sit down with ${name}` }).click();
+}

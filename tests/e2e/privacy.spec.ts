@@ -42,11 +42,11 @@ test("a session through every screen sends nothing off the device and stores onl
   // The hub's other screens.
   await page.getByRole("button", { name: "Save & data" }).click();
   await expect(page.getByRole("button", { name: "Send this ledger" })).toBeVisible();
-  await page.getByRole("button", { name: "Back to the taproom" }).click();
+  await page.getByRole("button", { name: "Back to the bar" }).click();
   await page.getByRole("button", { name: "House Rules" }).click();
   await page.getByRole("button", { name: /Back to the (bar|taproom)/ }).click();
   await page.getByRole("button", { name: "Build a deck" }).click();
-  await page.getByRole("button", { name: "Back to the taproom" }).click();
+  await page.getByRole("button", { name: "Back to the bar" }).click();
   await page.getByRole("button", { name: "The back room" }).click();
   await page.getByRole("button", { name: "Take it" }).click();
   await page.getByRole("button", { name: "Collect" }).click();

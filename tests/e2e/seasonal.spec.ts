@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { sitDownWith } from "./helpers/game";
 
 // Seasonal events (seasonal-events-plan.md §5): with the dev clock set by
 // `?now=YYYY-MM-DD&preview=1` (the e2e server is a production build, where
@@ -69,7 +70,7 @@ test.describe("seasonal events: Hallowe'en at the Bridge", () => {
 
   test("a visitor can be played: tapping Mr Griffin starts a match against him", async ({ page }) => {
     await openHubOn(page, "2026-10-01", 3);
-    await page.getByRole("button", { name: "Play Mr Griffin, the Unseen" }).click();
+    await sitDownWith(page, "Mr Griffin, the Unseen");
     await expect(page.getByText("Round 1 of 3")).toBeVisible();
     await expect(page.locator(".side-name").first()).toHaveText("Mr Griffin, the Unseen");
   });

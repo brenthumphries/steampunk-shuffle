@@ -67,7 +67,7 @@ test.describe("hub install beer mat", () => {
     await fireBrowserPrompt();
     // Re-render the hub, which is where the mat is decided.
     await page.getByRole("button", { name: "Save & data" }).click();
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
 
     if (isNative(testInfo)) {
       await expect(page.getByText(OFFER_TEXT)).toHaveCount(0);
@@ -85,7 +85,7 @@ test.describe("hub install beer mat", () => {
     await expect(page.getByRole("button", { name: "Save & data" })).toBeVisible();
     await fireBrowserPrompt();
     await page.getByRole("button", { name: "Save & data" }).click();
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await page.getByRole("button", { name: "Back to the bar" }).click();
     await expect(page.getByRole("button", { name: "Save & data" })).toBeVisible();
     await expect(page.getByText(OFFER_TEXT)).toHaveCount(0);
   });
