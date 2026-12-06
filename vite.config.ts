@@ -71,7 +71,7 @@ function pwa(base: string) {
       // mp4: the launch intro film (public/video/intro.mp4, ~4.9 MB), cached
       // so the intro plays offline; it sits just under the 5 MB cap, so a
       // re-encode that grows past it needs the cap raised too.
-      globPatterns: ["**/*.{js,css,html,png,svg,webmanifest,webp,json,mp3,mp4}"],
+      globPatterns: ["**/*.{js,css,html,png,svg,webmanifest,webp,json,mp3,mp4,woff2}"],
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
     },
     devOptions: {

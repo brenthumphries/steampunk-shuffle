@@ -41,12 +41,14 @@ and the font comparison are claude.ai artifacts on Brent's account
   the Pawnbroker) are secondary; the deck in use reads "In use", not a button.
 - Themed dropdowns and the Owned-only checkbox in the deck editor.
 
-## Phase 2: the display face (waiting on Brent)
+## Phase 2: the display face (done 2026-12-06)
 
-Cinzel (recommended) or IM Fell English SC, or Fell for titles plus Cinzel
-for buttons. Bundle the woff2 from `@fontsource/*` through Vite; never load
-from Google Fonts (`tests/e2e/privacy.spec.ts`). Titles, patron names and
-buttons only; card text and numbers stay in the system sans.
+Brent picked **Cinzel**. `@fontsource/cinzel` (latin, weight 700 only, about
+15 KB woff2) is imported in `src/main.ts`, so Vite bundles it for both builds;
+the Workbox precache now includes `woff2` (`vite.config.ts`). Never load it from
+Google Fonts (`tests/e2e/privacy.spec.ts`). It is set through `--display` on
+titles, patron names, hub tiles, the back word and `.action-button` /
+`.taproom-button`; card text, rules and numbers stay in the system sans.
 
 ## Phase 3: the brass kit (Option A)
 

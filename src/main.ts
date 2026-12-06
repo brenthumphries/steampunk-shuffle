@@ -1,4 +1,5 @@
 import "./style.css";
+import "@fontsource/cinzel/latin-700.css";
 import { installButtonHaptics } from "./native/haptics.ts";
 import type { Card, Deck } from "./cards/cardTypes.ts";
 import { ALL_CARDS } from "./cards/data/index.ts";

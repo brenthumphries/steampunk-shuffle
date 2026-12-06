@@ -205,7 +205,7 @@ test.describe("soak", () => {
   test("progress survives a reload after a finished match (the browser's localStorage fallback behind the save mirror)", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true });
-    await page.getByRole("button", { name: /Play .*Reg Farrow/ }).click();
+    await sitDownWith(page, '"Dodgy" Reg Farrow');
     const result = await playMatchToEnd(page, { seed: 21 });
     await leaveTable(page);
     await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
@@ -408,7 +408,7 @@ test.describe("soak", () => {
     test(`a pickup match survives being relaunched after every ${reloadEvery === 1 ? "" : reloadEvery + " "}move${reloadEvery === 1 ? "" : "s"}`, async ({ page }) => {
       const log = watchErrors(page);
       await openWithSave(page, { tutorialDone: true });
-      await page.getByRole("button", { name: /Play Miss Prudence Hollis/ }).click();
+      await sitDownWith(page, "Miss Prudence Hollis");
       await expect(page.locator(".overlay--coin-toss")).toBeVisible();
       const result = await playMatchToEnd(page, { seed: 40 + index, reloadEvery });
       await leaveTable(page);

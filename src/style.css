@@ -3579,3 +3579,41 @@ body {
   font-weight: 700;
   color: var(--amber);
 }
+
+/* -- Display face (Brent's pick, 2026-12-06): Cinzel 700, bundled from
+   @fontsource/cinzel and never fetched from Google (privacy.spec.ts).
+   Titles, patron names and buttons only; card text, rules and numbers stay
+   in the system sans. ------------------------------------------------ */
+
+:root {
+  --display: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+h1,
+.overlay-title,
+.patron-section-title,
+.backroom-section-title,
+.house-rules-section-title,
+.tournament-name,
+.ledger-book-name,
+.scry-row-title,
+.patron-name,
+.patron-sheet-name,
+.hub-action-title,
+.back-button-place,
+.action-button,
+.taproom-button {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Cinzel sets wide; keep button labels from wrapping more than the sans did. */
+.action-button,
+.taproom-button {
+  font-size: 0.92em;
+}
+
+.screen-header-title h1 {
+  font-size: 1.1rem;
+}

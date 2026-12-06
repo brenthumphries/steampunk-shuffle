@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { dismissHubHint, leaveTable, noonOn, openWithSave, playMatchToEnd, START } from "./helpers/game";
+import { dismissHubHint, leaveTable, noonOn, openWithSave, playMatchToEnd, START, sitDownWith } from "./helpers/game";
 
 // The App Privacy answer is "Data Not Collected" (docs/app-privacy-answers.md,
 // public/privacy.html). This is the runtime half of the proof behind it, run
@@ -58,7 +58,7 @@ test("a session through every screen sends nothing off the device and stores onl
   await page.getByRole("button", { name: "Back to the bar" }).click();
 
   // A pickup match with the mute toggle used, then a reload to read everything back.
-  await page.getByRole("button", { name: /Play Constable Tobias Mudd/ }).click();
+  await sitDownWith(page, "Constable Tobias Mudd");
   await playMatchToEnd(page, { seed: 3, stopAfterTaps: 6 });
   await page.reload();
   // Six autopilot taps can end round 1; the point is that the match resumed after the reload.

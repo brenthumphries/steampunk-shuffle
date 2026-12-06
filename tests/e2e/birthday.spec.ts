@@ -277,7 +277,7 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     const log = watchErrors(page);
     await page.clock.setFixedTime(NOVEMBER_FIRST);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: /Play Constable Tobias Mudd/ }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const result = await playMatchToEnd(page, { seed: 77 });
     expect(["win", "loss", "draw"]).toContain(result.outcome);
