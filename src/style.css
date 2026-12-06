@@ -3617,3 +3617,156 @@ h1,
 .screen-header-title h1 {
   font-size: 1.1rem;
 }
+
+/* ---------------------------------------------------------------------
+   Brass fittings (docs/plans/ux-refit.md phase 3). All gradients and
+   shadows, no raster, so it stays crisp at any size.
+   Primary: a cast-brass plate with a bevel, engraved lettering, a rivet at
+   each end and a press-in. Secondary: dark leather with a brass inlay.
+   Tertiary: engraved brass text. Chips and gauges: brass-rimmed tokens.
+--------------------------------------------------------------------- */
+
+:root {
+  --brass-hi: #f6dc94;
+  --brass-mid: #d39a3a;
+  --brass-lo: #a56d1f;
+  --brass-deep: #7d5016;
+  --brass-edge: #5a3a10;
+  --brass-shadow: #3b250c;
+  --leather-hi: #3b2a1a;
+  --leather-lo: #24180d;
+  --rivet: radial-gradient(circle at 0.65rem 50%, var(--brass-edge) 1.6px, #fbe7ad 2.2px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 0.65rem) 50%, var(--brass-edge) 1.6px, #fbe7ad 2.2px, transparent 3.2px);
+}
+
+/* -- Primary: brass plate ---------------------------------------------- */
+
+.action-button:not(.action-button--secondary),
+.taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary) {
+  color: #2b1a07;
+  border: 1px solid var(--brass-edge);
+  border-radius: 6px;
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+  background: var(--rivet), linear-gradient(var(--brass-hi), var(--brass-mid) 48%, var(--brass-lo) 52%, var(--brass-deep));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 3px 0 var(--brass-shadow),
+    0 5px 10px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button:not(.action-button--secondary):active:not(:disabled),
+.taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary):active:not(:disabled) {
+  transform: translateY(3px);
+  filter: brightness(0.95);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 0 0 var(--brass-shadow),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.action-button:not(.action-button--secondary):disabled {
+  opacity: 0.55;
+  filter: grayscale(0.7) brightness(0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* -- Secondary: leather with a brass inlay ----------------------------- */
+
+.action-button--secondary,
+.taproom-button--secondary,
+.hub-action-tile,
+.hub-advent {
+  color: var(--ink);
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(var(--leather-hi), var(--leather-lo));
+  box-shadow:
+    inset 0 0 0 1px var(--amber),
+    inset 0 0 0 3px var(--leather-lo),
+    inset 0 0 0 4px rgba(200, 134, 44, 0.4),
+    0 2px 0 #0d0905,
+    0 4px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button--secondary:active:not(:disabled),
+.taproom-button--secondary:active:not(:disabled),
+.hub-action-tile:active,
+.hub-advent:active {
+  transform: translateY(2px);
+  filter: brightness(0.85);
+  box-shadow:
+    inset 0 0 0 1px var(--amber),
+    inset 0 0 0 3px var(--leather-lo),
+    inset 0 0 0 4px rgba(200, 134, 44, 0.4),
+    inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.action-button--secondary:disabled {
+  opacity: 0.45;
+  box-shadow: inset 0 0 0 1px rgba(200, 134, 44, 0.45);
+}
+
+.action-button--secondary.stake-card-option--selected {
+  background: linear-gradient(#5a3f1f, #3a2814);
+  box-shadow:
+    inset 0 0 0 2px var(--brass-hi),
+    inset 0 0 0 4px var(--leather-lo),
+    0 0 10px rgba(246, 220, 148, 0.35);
+}
+
+/* -- Tertiary: engraved brass text ------------------------------------- */
+
+.text-button,
+.taproom-button--tertiary {
+  color: #e0b46a;
+  opacity: 1;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* -- Chips, gauges and small round fittings ---------------------------- */
+
+.checks-badge,
+.patron-barbet-chip,
+.mute-toggle,
+.leave-game-button,
+.deck-card-btn {
+  border: 1px solid var(--brass-lo);
+  background: linear-gradient(#33241a, #1d140b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 170, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.checks-badge-value,
+.patron-barbet-chip {
+  color: var(--brass-hi);
+}
+
+.deck-card-btn:not(:disabled) {
+  color: var(--brass-hi);
+}
+
+.deck-card-btn:active:not(:disabled),
+.mute-toggle:active,
+.leave-game-button:active {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-button:not(.action-button--secondary):active:not(:disabled),
+  .taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary):active:not(:disabled),
+  .action-button--secondary:active:not(:disabled),
+  .taproom-button--secondary:active:not(:disabled),
+  .hub-action-tile:active,
+  .hub-advent:active {
+    transform: none;
+  }
+}

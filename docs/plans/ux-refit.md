@@ -50,11 +50,15 @@ Google Fonts (`tests/e2e/privacy.spec.ts`). It is set through `--display` on
 titles, patron names, hub tiles, the back word and `.action-button` /
 `.taproom-button`; card text, rules and numbers stay in the system sans.
 
-## Phase 3: the brass kit (Option A)
+## Phase 3: the brass kit (done 2026-12-06)
 
 Cast-brass primary (bevel, engraved lettering, end rivets, press-in), leather
-secondary with a brass inlay, engraved tertiary text, brass-rimmed chips.
-All CSS gradients and shadows, no raster.
+secondary with a brass inlay (also the hub tiles and the Advent cabinet),
+engraved tertiary text, brass-rimmed chips, Checks badge, mute, Leave Game and
+deck − / +. All CSS gradients and shadows, no raster: the "Brass fittings"
+block at the end of `src/style.css`, colours in `--brass-*` / `--leather-*`.
+Primary is `.action-button` / `.taproom-button` without a tier modifier, so a
+new button picks the right look from its existing class.
 
 ## Phase 4: the rail and the tray (Option B)
 
