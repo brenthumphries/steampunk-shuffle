@@ -74,10 +74,16 @@ export const GHOST_STORY_SEEN = {
   bannersSeen: { "ghost-story": [2026] },
 };
 
-/** Both seasons seen at once: spread this, not the two above (a second spread would overwrite the first's giftsClaimed). */
+/** The Aether Voyage, seen: the Jan 1 Moon Water and Jan 20 Aquarius gifts and the banner (src/events/packs/aetherVoyage.ts), in January of either year. */
+export const AETHER_VOYAGE_SEEN = {
+  giftsClaimed: { "aether-voyage": { "2026": ["moon-water-on-the-sill", "almanack-seller"], "2027": ["moon-water-on-the-sill", "almanack-seller"] } },
+  bannersSeen: { "aether-voyage": [2026, 2027] },
+};
+
+/** Every season seen at once: spread this, not the three above (a second spread would overwrite the first's giftsClaimed). */
 export const SEASONS_SEEN = {
-  giftsClaimed: { ...CUNNING_FOLK_SEEN.giftsClaimed, ...GHOST_STORY_SEEN.giftsClaimed },
-  bannersSeen: { ...CUNNING_FOLK_SEEN.bannersSeen, ...GHOST_STORY_SEEN.bannersSeen },
+  giftsClaimed: { ...CUNNING_FOLK_SEEN.giftsClaimed, ...GHOST_STORY_SEEN.giftsClaimed, ...AETHER_VOYAGE_SEEN.giftsClaimed },
+  bannersSeen: { ...CUNNING_FOLK_SEEN.bannersSeen, ...GHOST_STORY_SEEN.bannersSeen, ...AETHER_VOYAGE_SEEN.bannersSeen },
 };
 
 export interface SeedOptions {

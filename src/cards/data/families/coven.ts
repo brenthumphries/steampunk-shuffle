@@ -80,4 +80,22 @@ export const saltAtTheThreshold: Card = {
   ],
 };
 
-export const covenCards: Card[] = [hedgeWitch, cunningWoman, witchBottle, saltAtTheThreshold];
+// January (03-january.md §4): a gadget that buffs every face-up Full Moon card
+// while the match is a full-moon match (Keywords.fullMoon, src/engine/matchEngine.ts).
+export const moonWater: Card = {
+  id: "moon-water",
+  rarity: "uncommon",
+  faces: [
+    {
+      name: "Moon Water",
+      type: "gadget",
+      family: "coven",
+      points: 1,
+      keywords: { fullMoon: 2 },
+      flavor: "Left on the sill under a full moon. Tastes of sill.",
+      artId: "moon-water",
+    },
+  ],
+};
+
+export const covenCards: Card[] = [hedgeWitch, cunningWoman, witchBottle, saltAtTheThreshold, moonWater];

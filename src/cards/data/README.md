@@ -62,6 +62,15 @@ granted by the Booth on her first reading, not from a pool. The
 Penny for the Guy joins the pool from 2027 only (`CardPoolEntry`
 `fromYear`).
 
+`aetherVoyage.ts` (January, The Aether Voyage) holds Caroline Herschel, The
+Time Traveller (two-faced, the Jekyll shape) and Captain Starling (giftOnly),
+plus A Very Small Robot (giftOnly), The Quadrantids, The Greenwich Time Ball
+and The Grand Orrery. `families/coven.ts` gains Moon Water and `almanack.ts`
+gains Almanack Aquarius. Schema simplifications, flagged in that file's
+header: The Quadrantids and Aquarius are scoped to the controller ("each
+player" has no engine form), so the Quadrantids' second clause is the
+controller's lowest card only.
+
 ## Known engine-schema gaps (found while authoring v1)
 
 Discovered writing cards against `docs/design.md`'s literal text; each is

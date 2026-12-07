@@ -7,11 +7,11 @@
 import { visibleInEdition } from "../edition.ts";
 import type { Deck, Family } from "../cards/cardTypes.ts";
 import { isWithinWindow, type MonthDay } from "../events/eventClock.ts";
-import { CUNNING_FOLK, GHOST_STORY, HALLOWEEN, isEventLive, SEASONAL_EVENTS_BY_ID } from "../events/seasonalEvents.ts";
+import { AETHER_VOYAGE, CUNNING_FOLK, GHOST_STORY, HALLOWEEN, isEventLive, SEASONAL_EVENTS_BY_ID } from "../events/seasonalEvents.ts";
 import { isPublicEdition } from "../edition.ts";
 import type { Opponent } from "../pub/opponents.ts";
 
-export type TournamentId = "tuesday-knockout" | "peelers-cup" | "reichenbach-open" | "birthday-invitational" | "all-hallows-wake" | "almanack-stakes" | "fireside-circle";
+export type TournamentId = "tuesday-knockout" | "peelers-cup" | "reichenbach-open" | "birthday-invitational" | "all-hallows-wake" | "almanack-stakes" | "fireside-circle" | "meridian-cup";
 
 export interface EntryCheck {
   valid: boolean;
@@ -114,6 +114,28 @@ const FIRESIDE_END: MonthDay = { month: 12, day: 31 };
 /** The Stakes open for the last ten days of the Cunning Folk window, with the event's own minWins. */
 const STAKES_START: MonthDay = { month: 11, day: 20 };
 const STAKES_END: MonthDay = { month: 11, day: 30 };
+
+/**
+ * The Meridian Cup's field (03-january.md §6): Caroline Herschel, the Time
+ * Traveller, Ada Lovelace and Captain Starling are always seated; the other
+ * seats are drawn from the Seasoned. Starling is giftOnly, so a public build
+ * drops him at the edition filter.
+ */
+export const MERIDIAN_CUP_FIELD_IDS: readonly string[] = ["caroline-herschel", "time-traveller", "captain-starling", "lovelace"];
+
+/**
+ * The seat the public build needs. With Starling dropped there are six
+ * eligible opponents (two visitors and the four Seasoned), one short of the
+ * seven a bracket needs (createBracket throws below seven), so the Regular
+ * Constable Tobias Mudd joins the public pool as the seventh. A judgment
+ * call, flagged in docs/logs/2026-12-01.md: the plan's "a fourth random
+ * Seasoned" would need a fifth Seasoned, and there are only four.
+ */
+export const MERIDIAN_CUP_PUBLIC_FILLER_ID = "mudd";
+
+/** The Meridian Cup runs Jan 20-31, inside The Aether Voyage. */
+const MERIDIAN_START: MonthDay = { month: 1, day: 20 };
+const MERIDIAN_END: MonthDay = { month: 1, day: 31 };
 
 /** Coven cards a deck needs to enter the Almanack Stakes. */
 export const ALMANACK_STAKES_MIN_COVEN = 2;
@@ -257,6 +279,29 @@ const ALL_TOURNAMENTS: Tournament[] = [
       !isPublicEdition() && totalWins >= (SEASONAL_EVENTS_BY_ID.get(GHOST_STORY.id)?.minWins ?? 0) && isEventLive(GHOST_STORY.id, date) && isWithinWindow(date, FIRESIDE_START, FIRESIDE_END),
     eligiblePool: (opponents) => opponents.filter((o) => FIRESIDE_CIRCLE_FIELD_IDS.includes(o.id) || o.tier === "seasoned"),
     fixedSeats: (pool) => pool.filter((o) => FIRESIDE_CIRCLE_FIELD_IDS.includes(o.id)),
+    checkEntryDeck: anyLegalDeck,
+  },
+  // The Aether Voyage (03-january.md §6): Jan 20-31, after 3 wins. Captain
+  // Starling is the prize's boss, seated here by id; in a public build he drops
+  // out and the printed prize falls back (resolveFixedPrize).
+  {
+    id: "meridian-cup",
+    name: "The Meridian Cup",
+    eventId: AETHER_VOYAGE.id,
+    listWindow: { start: MERIDIAN_START, end: MERIDIAN_END },
+    whenLabel: "Jan 20 – Jan 31, after 3 wins",
+    fieldLabel: "Caroline Herschel, the Time Traveller, Ada Lovelace, Captain Starling + 3 random Seasoned",
+    entryRuleLabel: "Any legal deck",
+    entryChecks: 13,
+    consolationChecks: 13,
+    prizeChecks: 150,
+    prizeCard: { kind: "fixed", cardId: "captain-starling" },
+    houseLocationId: "the-grand-orrery",
+    isUnlocked: (totalWins, _invitationalTriggered, date) =>
+      totalWins >= (SEASONAL_EVENTS_BY_ID.get(AETHER_VOYAGE.id)?.minWins ?? 0) && isEventLive(AETHER_VOYAGE.id, date) && isWithinWindow(date, MERIDIAN_START, MERIDIAN_END),
+    eligiblePool: (opponents) =>
+      opponents.filter((o) => MERIDIAN_CUP_FIELD_IDS.includes(o.id) || o.tier === "seasoned" || (isPublicEdition() && o.id === MERIDIAN_CUP_PUBLIC_FILLER_ID)),
+    fixedSeats: (pool) => pool.filter((o) => MERIDIAN_CUP_FIELD_IDS.includes(o.id)),
     checkEntryDeck: anyLegalDeck,
   },
 ];
