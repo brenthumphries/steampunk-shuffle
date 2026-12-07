@@ -36,6 +36,8 @@ const KNOWN_MISSING = [/\/art\/desk-sergeant\.webp$/, /\/favicon\.ico$/];
  * uncaught exceptions and every other console.error still fail the test.
  */
 const FIREFOX_UNLOAD_NOISE = /^\[JavaScript Error: "InvalidStateError: Navigated away from page"/;
+/** Firefox again: a font download cut off by a reload logs NS_BINDING_ABORTED (2152398850). Only that status is ignored. */
+const FIREFOX_ABORTED_FONT = /^\[JavaScript Error: "downloadable font: download failed .*status=2152398850 /;
 
 export function watchErrors(page: Page): ErrorLog {
   const log: ErrorLog = { errors: [], failedRequests: [] };
@@ -44,7 +46,7 @@ export function watchErrors(page: Page): ErrorLog {
     if (message.type() !== "error") return;
     // The browser logs its own line for every 4xx; failedRequests records those with the URL.
     if (/Failed to load resource/.test(message.text())) return;
-    if (FIREFOX_UNLOAD_NOISE.test(message.text())) return;
+    if (FIREFOX_UNLOAD_NOISE.test(message.text()) || FIREFOX_ABORTED_FONT.test(message.text())) return;
     log.errors.push(`console.error: ${message.text()}`);
   });
   page.on("response", (response) => {
@@ -382,4 +384,28 @@ export async function resumeFinishedTournamentMatch(page: Page, winner: "A" | "B
   await writeKey(page, "active-match", { matchState, aiSeed: 1, humanDeck: starterDeck, humanDeckName: "The Village Constable", context: { kind: "tournament", tournamentId: bracket.tournamentId } });
   await page.reload();
   return slot.opponentId;
+}
+
+/** Taps a patron's row on the hub, then Sit down on the sheet it opens (UX baseline, 2026-12-06). */
+export async function sitDownWith(page: Page, name: string): Promise<void> {
+  const row = page.getByRole("button", { name, exact: true });
+  await row.waitFor();
+  // A beer mat sits above the rail and can cover a patron row; a player dismisses it first.
+  const mat = page.locator(".beer-mat");
+  for (let i = 0; i < 5 && (await mat.count()); i++) await mat.first().getByRole("button", { name: "Dismiss" }).click();
+  await row.click();
+  await page.getByRole("button", { name: `Sit down with ${name}` }).click();
+}
+
+export type RailStop = "Taproom" | "Chalkboard" | "Back room" | "Decks";
+
+/** Taps a stop on the bar rail along the bottom of the four top-level screens (docs/plans/ux-refit.md). */
+export async function railTo(page: Page, stop: RailStop): Promise<void> {
+  await page.locator(".bottom-rail").getByRole("button", { name: stop, exact: true }).click();
+}
+
+/** Opens the rail's Ledger sheet and taps one of its items. */
+export async function ledgerMenu(page: Page, item: "House Rules" | "Save & data" | "Ledgers"): Promise<void> {
+  await page.locator(".bottom-rail").getByRole("button", { name: "Ledger", exact: true }).click();
+  await page.getByRole("dialog", { name: "The ledger" }).getByRole("button", { name: item, exact: true }).click();
 }

@@ -4,6 +4,7 @@
 // or the door's beer-mat line. A claimed door stays open and shows what it held.
 // The rules live in src/events/advent.ts; this file is DOM glue only.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { claimDoor, doorStatus, liveAdvent, openableCount, type AdventDoor } from "../events/advent.ts";
 import { today } from "../events/eventClock.ts";
 import { loadPubState, savePubState, type PubState } from "../pub/pubState.ts";
@@ -74,12 +75,7 @@ export function mountAdventScreen(root: HTMLElement, options: AdventScreenOption
     const screen = el("div", "advent-screen");
     const live = liveAdvent(today());
 
-    const header = el("div", "advent-header");
-    const back = el("button", "taproom-button taproom-button--secondary", "Back to the bar");
-    back.type = "button";
-    back.addEventListener("click", options.onBack);
-    header.appendChild(back);
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack } }));
     screen.appendChild(buildCabinetPicture());
     screen.appendChild(el("h1", "advent-title", "The Advent Cabinet"));
 

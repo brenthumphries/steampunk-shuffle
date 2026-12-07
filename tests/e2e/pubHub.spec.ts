@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, sitDownWith } from "./helpers/game";
 
 // Plan step 2.3's exit check: "win a pickup game vs an opponent → receive
 // their reward card → it appears in collection." Actually playing to a win
@@ -39,8 +39,11 @@ test.describe("pub hub (plan step 2.3)", () => {
     await expect(page.getByText("Inspector Bucket")).toHaveCount(0);
   });
 
-  test("tapping a patron starts a pickup match against them", async ({ page }) => {
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+  test("tapping a patron opens their sheet, and Sit down starts a pickup match", async ({ page }) => {
+    await page.getByRole("button", { name: "Constable Tobias Mudd", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Constable Tobias Mudd" })).toBeVisible();
+    await expect(page.getByText("Round 1 of 3")).toHaveCount(0);
+    await page.getByRole("button", { name: "Sit down with Constable Tobias Mudd" }).click();
     await expect(page.getByText("Round 1 of 3")).toBeVisible();
     await expect(page.locator(".side-name").first()).toHaveText("Constable Tobias Mudd");
   });
@@ -72,7 +75,7 @@ test.describe("pub hub (plan step 2.3)", () => {
 
   // Bar Bet (plan step 2.5, design.md §11.5): unlocked at 3 wins, and only
   // offered once there's something in the collection to stake.
-  test("PT-21: an eligible patron shows an opt-in Bar Bet chip naming what's on offer, not an automatic prompt", async ({ page }) => {
+  test("PT-21: an eligible patron is marked for bar bets, and the sheet's Bar bet names what's on offer", async ({ page }) => {
     await page.evaluate(() => {
       const L = (n: string): string => {
         let r = JSON.parse(localStorage.getItem("ws:ledgers") ?? "null");
@@ -88,11 +91,12 @@ test.describe("pub hub (plan step 2.3)", () => {
     });
     await page.reload();
 
-    // Tapping the row itself starts the match directly — no interposed prompt.
+    // The row carries a Bar bet marker; the sheet it opens holds the button.
     const muddRow = page.locator(".patron-row").filter({ hasText: "Constable Tobias Mudd" });
-    await expect(muddRow.getByRole("button", { name: "Bar bet" })).toBeVisible();
+    await expect(muddRow.getByText("Bar bet")).toBeVisible();
 
-    await muddRow.getByRole("button", { name: "Bar bet" }).click();
+    await muddRow.click();
+    await page.getByRole("button", { name: "Bar bet" }).click();
     await expect(page.getByText("Stake a card against Constable Tobias Mudd?")).toBeVisible();
     // Names the opponent's actual stakes, not "one of theirs" unnamed (Mudd's betPool includes Telegraph Boy).
     await expect(page.getByText(/Telegraph Boy/)).toBeVisible();
@@ -101,7 +105,7 @@ test.describe("pub hub (plan step 2.3)", () => {
     await expect(page.getByText("Round 1 of 3")).toBeVisible();
   });
 
-  test("PT-21: tapping a patron row directly starts the match, without interposing a Bar Bet prompt", async ({ page }) => {
+  test("PT-21: Sit down starts the match, without interposing a Bar Bet prompt", async ({ page }) => {
     await page.evaluate(() => {
       const L = (n: string): string => {
         let r = JSON.parse(localStorage.getItem("ws:ledgers") ?? "null");
@@ -117,7 +121,7 @@ test.describe("pub hub (plan step 2.3)", () => {
     });
     await page.reload();
 
-    await page.getByRole("button", { name: "Play Constable Tobias Mudd" }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await expect(page.getByText("Round 1 of 3")).toBeVisible();
   });
 
@@ -142,7 +146,8 @@ test.describe("pub hub (plan step 2.3)", () => {
     await page.reload();
 
     const muddRow = page.locator(".patron-row").filter({ hasText: "Constable Tobias Mudd" });
-    await muddRow.getByRole("button", { name: "Bar bet" }).click();
+    await muddRow.click();
+    await page.getByRole("button", { name: "Bar bet" }).click();
 
     // Before selecting a card, there's nothing to confirm yet.
     await expect(page.getByRole("button", { name: "Stake Charlotte" })).toHaveCount(0);
@@ -181,7 +186,8 @@ test.describe("pub hub (plan step 2.3)", () => {
     await page.reload();
 
     const muddRow = page.locator(".patron-row").filter({ hasText: "Constable Tobias Mudd" });
-    await muddRow.getByRole("button", { name: "Bar bet" }).click();
+    await muddRow.click();
+    await page.getByRole("button", { name: "Bar bet" }).click();
     await page.getByRole("button", { name: "Charlotte", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stake Charlotte" })).toBeVisible();
 
@@ -190,7 +196,8 @@ test.describe("pub hub (plan step 2.3)", () => {
     await expect(page.getByText("Round 1 of 3")).toHaveCount(0);
 
     // Reopening starts from a clean preview state, not the previous selection.
-    await muddRow.getByRole("button", { name: "Bar bet" }).click();
+    await muddRow.click();
+    await page.getByRole("button", { name: "Bar bet" }).click();
     await expect(page.getByRole("button", { name: "Stake Charlotte" })).toHaveCount(0);
   });
 });

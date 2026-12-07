@@ -15,6 +15,8 @@
 // (plan step 3.5) is folded into this same unowned-tile path now, keeping
 // only her specific flavor text as a per-card override.
 
+import { buildBottomRail, type RailNav } from "./bottomRail.ts";
+import { buildScreenHeader } from "./screenHeader.ts";
 import { CARD_TYPES, FAMILIES, type Card, type CardType, type Deck, type Family } from "../cards/cardTypes.ts";
 import { starterDeck } from "../cards/data/decks/starterDeck.ts";
 import { abilityLines, keywordChips } from "./cardText.ts";
@@ -39,7 +41,8 @@ import { ownedSleeves, resolveSleeve, setSleeveImage } from "../cosmetics/sleeve
 import { titleForWins } from "../pub/progression.ts";
 
 export interface DeckBuilderOptions {
-  onExit: () => void;
+  /** The bar rail, shown on the slot list only (docs/plans/ux-refit.md); the editor goes back to the list. */
+  rail: RailNav;
   /** Called when the player selects a legal deck slot to play with. */
   /** Set once the Booth host has arrived: a link to the Tarot album from the collection page. */
   onOpenTarotAlbum?: () => void;
@@ -101,20 +104,17 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
     const screen = el("div", "deck-builder");
     screen.style.setProperty("--scene-bg", `url(${artUrl("background-the-back-parlour")})`);
 
-    const header = el("div", "deck-builder-header");
-    const backBtn = el("button", "action-button action-button--secondary", "Back to the taproom");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", () => options.onExit());
-    header.appendChild(backBtn);
+    const trailing: HTMLElement[] = [];
     if (options.onOpenTarotAlbum) {
-      const albumBtn = el("button", "action-button action-button--secondary", "Tarot album");
+      const albumBtn = el("button", "action-button action-button--secondary action-button--small", "Tarot album");
       albumBtn.type = "button";
       albumBtn.addEventListener("click", () => options.onOpenTarotAlbum?.());
-      header.appendChild(albumBtn);
+      trailing.push(albumBtn);
     }
-    header.appendChild(el("h1", "deck-builder-title", "Your decks"));
-    header.appendChild(el("span", "deck-builder-subtitle", titleForWins(loadPubState().totalWins)));
-    screen.appendChild(header);
+    screen.appendChild(
+      buildScreenHeader({ title: "Your decks", titleClass: "deck-builder-title", trailing }),
+    );
+    screen.appendChild(el("span", "deck-builder-subtitle", titleForWins(loadPubState().totalWins)));
 
     const list = el("div", "deck-slot-list");
     stored.slots.forEach((slot, index) => {
@@ -135,16 +135,21 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       const badge = el("span", `deck-slot-badge ${legality.valid ? "deck-slot-badge--legal" : "deck-slot-badge--illegal"}`, legality.valid ? "Legal" : "Not legal");
       row.appendChild(badge);
 
-      const selectBtn = el("button", "action-button", index === stored.selectedIndex ? "Selected" : "Select");
-      selectBtn.type = "button";
-      selectBtn.disabled = !legality.valid;
-      selectBtn.addEventListener("click", () => {
-        stored = { ...stored, selectedIndex: index };
-        persist();
-        options.onSelectDeck?.(slotToDeck(slot, cardsById), slot.name);
-        render();
-      });
-      row.appendChild(selectBtn);
+      if (index === stored.selectedIndex) {
+        // UX baseline: the deck in use is a state, not a button to press again.
+        row.appendChild(el("span", "deck-slot-in-use", "In use"));
+      } else {
+        const selectBtn = el("button", "action-button action-button--secondary", "Select");
+        selectBtn.type = "button";
+        selectBtn.disabled = !legality.valid;
+        selectBtn.addEventListener("click", () => {
+          stored = { ...stored, selectedIndex: index };
+          persist();
+          options.onSelectDeck?.(slotToDeck(slot, cardsById), slot.name);
+          render();
+        });
+        row.appendChild(selectBtn);
+      }
 
       list.appendChild(row);
     });
@@ -164,14 +169,16 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
     const screen = el("div", "deck-builder");
     screen.style.setProperty("--scene-bg", `url(${artUrl("background-the-back-parlour")})`);
 
-    const header = el("div", "deck-builder-header");
-    const doneBtn = el("button", "action-button action-button--secondary", "Done");
-    doneBtn.type = "button";
-    doneBtn.addEventListener("click", () => {
-      view = { kind: "list" };
-      render();
+    const header = buildScreenHeader({
+      back: {
+        place: "Decks",
+        name: "Back to your decks",
+        onClick: () => {
+          view = { kind: "list" };
+          render();
+        },
+      },
     });
-    header.appendChild(doneBtn);
     const nameInput = el("input", "deck-name-input") as HTMLInputElement;
     nameInput.type = "text";
     nameInput.value = slot.name;
@@ -182,7 +189,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       // focus/cursor position while the player is still typing.
       updateSlot(slotIndex, (s) => renameSlot(s, nameInput.value));
     });
-    header.appendChild(nameInput);
+    header.querySelector(".screen-header-title")!.appendChild(nameInput);
     screen.appendChild(header);
 
     const meter = el("div", `legality-panel ${legality.valid ? "legality-panel--good" : "legality-panel--bad"}`);
@@ -192,7 +199,9 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       for (const reason of legality.errors) reasons.appendChild(el("li", undefined, reason));
       meter.appendChild(reasons);
     }
-    screen.appendChild(meter);
+    // The tray (docs/plans/ux-refit.md phase 4): the meter is appended after the grid and pinned to the bottom, so it stays in view while cards are added.
+    const tray = el("div", "action-tray deck-meter-tray");
+    tray.appendChild(meter);
 
     const utilityRow = el("div", "deck-utility-row");
     const starterBtn = el("button", "action-button action-button--secondary", "Start from the Village Constable");
@@ -379,6 +388,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       grid.appendChild(tile);
     }
     screen.appendChild(grid);
+    screen.appendChild(tray);
 
     return screen;
   }
@@ -401,6 +411,7 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
     root.replaceChildren();
     const screen = view.kind === "list" ? renderSlotList() : renderEditor(view.slotIndex, view.family, view.type, view.ownedOnly);
     root.appendChild(screen);
+    if (view.kind === "list") root.appendChild(buildBottomRail(options.rail));
     screen.scrollTop = scrollTop;
     if (zoomed) {
       root.appendChild(

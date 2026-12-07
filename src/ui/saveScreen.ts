@@ -6,6 +6,7 @@
 // this is the web equivalent for now. Same DOM-glue/full-rebuild pattern
 // as the other screens.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { LEDGER_FILE_EXTENSION } from "../save/saveFile.ts";
 import { cellarCopyAvailable, exportLedger, restoreCellarCopy } from "../save/ledgers.ts";
 import { activeLedgerId } from "../save/storageKey.ts";
@@ -57,13 +58,7 @@ export function mountSaveScreen(root: HTMLElement, options: SaveScreenOptions): 
 
     const screen = el("div", "deck-builder save-screen");
 
-    const header = el("div", "deck-builder-header");
-    const backBtn = el("button", "action-button action-button--secondary", "Back to the taproom");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", options.onBack);
-    header.appendChild(backBtn);
-    header.appendChild(el("h1", "deck-builder-title", "Save & data"));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack }, title: "Save & data", titleClass: "deck-builder-title" }));
 
     screen.appendChild(el("p", "save-screen-copy", "Send this ledger as a file to keep it safe or move it to another device, or receive one that was sent to you. Each file holds one ledger."));
 

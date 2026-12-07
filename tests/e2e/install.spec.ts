@@ -1,5 +1,5 @@
 import { expect, test, type TestInfo } from "@playwright/test";
-import { openWithSave, QUIET_PRE_BIRTHDAY, readKey, START } from "./helpers/game";
+import { openWithSave, QUIET_PRE_BIRTHDAY, readKey, START, ledgerMenu } from "./helpers/game";
 
 // Install from the web (monthly plan 14 §3.1). The install page and the hub's
 // one-time beer mat are Pages-only: the native bundle has no install page and
@@ -51,7 +51,7 @@ test.describe("hub install beer mat", () => {
   test("offers the install once on Android Chrome, after the browser's prompt, and never in the native bundle", async ({ page }, testInfo) => {
     await page.clock.setFixedTime(QUIET_PRE_BIRTHDAY);
     await openWithSave(page, { tutorialDone: true });
-    await expect(page.getByRole("button", { name: "Save & data" })).toBeVisible();
+    await expect(page.locator(".bottom-rail")).toBeVisible();
 
     // The browser's prompt arrives after load; stand in for it.
     const fireBrowserPrompt = () =>
@@ -66,8 +66,8 @@ test.describe("hub install beer mat", () => {
       });
     await fireBrowserPrompt();
     // Re-render the hub, which is where the mat is decided.
-    await page.getByRole("button", { name: "Save & data" }).click();
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
+    await ledgerMenu(page, "Save & data");
+    await page.getByRole("button", { name: "Back to the bar" }).click();
 
     if (isNative(testInfo)) {
       await expect(page.getByText(OFFER_TEXT)).toHaveCount(0);
@@ -82,11 +82,11 @@ test.describe("hub install beer mat", () => {
 
     // One time only: a fresh launch with the prompt offered again still shows no mat.
     await page.reload();
-    await expect(page.getByRole("button", { name: "Save & data" })).toBeVisible();
+    await expect(page.locator(".bottom-rail")).toBeVisible();
     await fireBrowserPrompt();
-    await page.getByRole("button", { name: "Save & data" }).click();
-    await page.getByRole("button", { name: "Back to the taproom" }).click();
-    await expect(page.getByRole("button", { name: "Save & data" })).toBeVisible();
+    await ledgerMenu(page, "Save & data");
+    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await expect(page.locator(".bottom-rail")).toBeVisible();
     await expect(page.getByText(OFFER_TEXT)).toHaveCount(0);
   });
 });

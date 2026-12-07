@@ -31,7 +31,10 @@ async function seedReturningPlayer(page: Page, totalWins = 3): Promise<void> {
         opponents: {},
         collection: [],
         lastDailyBonusDate: null,
-        giftsClaimed: { "ghost-story": { "2026": ["salt-on-the-step", "almanack-seller"] } },
+        giftsClaimed: {
+          "ghost-story": { "2026": ["salt-on-the-step", "almanack-seller"] },
+          "cunning-folk": { "2026": ["left-on-the-step", "cunning-woman", "almanack-seller"] },
+        },
         bannersSeen: { "ghost-story": [2026] },
       }),
     );

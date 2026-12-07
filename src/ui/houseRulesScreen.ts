@@ -6,6 +6,7 @@
 // (deck-legality caps, per-tier Checks, the tournament registry) rather
 // than retyped, so this page can't quietly drift out of sync with them.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { DECK_SIZE, MAX_COPIES, MAX_DECK_POINTS, MAX_LEGENDARY_COPIES } from "../cards/cardTypes.ts";
 import { DAILY_BONUS_CHECKS, LOSE_CHECKS, WIN_CHECKS } from "../pub/pubState.ts";
 import { today } from "../events/eventClock.ts";
@@ -93,13 +94,7 @@ export function mountHouseRulesScreen(root: HTMLElement, options: HouseRulesScre
 
     const screen = el("div", "house-rules-screen");
 
-    const header = el("div", "house-rules-header");
-    header.appendChild(el("h1", "house-rules-title", "House Rules"));
-    const backBtn = el("button", "taproom-button taproom-button--secondary", "Back to the bar");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", options.onBack);
-    header.appendChild(backBtn);
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack }, title: "House Rules", titleClass: "house-rules-title" }));
 
     screen.appendChild(el("p", "house-rules-posted", "Posted by the bar:"));
     const posted = el("ol", "house-rules-list");

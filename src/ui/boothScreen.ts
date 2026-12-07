@@ -3,6 +3,7 @@
 // card flips, and her line and the omen land on a beer mat. The rules live in
 // src/booth; this file is DOM glue only.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { COME_BACK_LINE, PIXIE_GIFT_LINE, PIXIE_PORTRAIT_ART_ID, arcanaDrawnToday, performReading, readingDoneToday, unlockedArcana } from "../booth/booth.ts";
 import { describeOmen, todaysOmen } from "../booth/omens.ts";
 import type { TarotArcana } from "../booth/tarot.ts";
@@ -77,13 +78,7 @@ export function mountBoothScreen(root: HTMLElement, options: BoothScreenOptions)
     screen.dataset.phase = phase;
     screen.style.setProperty("--scene-bg", `url(${artUrl("background-the-back-parlour")})`);
 
-    const header = el("div", "pub-hub-header");
-    const back = el("button", "taproom-button taproom-button--secondary", "Back to the bar");
-    back.type = "button";
-    back.addEventListener("click", options.onBack);
-    header.appendChild(back);
-    header.appendChild(el("h1", "backroom-title", "The Fortune-teller's Booth"));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Bar", name: "Back to the bar", onClick: options.onBack }, title: "The Fortune-teller's Booth", titleClass: "backroom-title" }));
 
     const stage = el("div", "booth-stage");
     const portrait = el("div", "booth-portrait");

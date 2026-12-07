@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { railTo } from "./helpers/game";
 
 // The Cunning Folk (November, docs/plans/monthly/01-november.md §6): with the
 // dev clock (`?now=YYYY-MM-DD&preview=1`, a production build ignores it
@@ -54,7 +55,7 @@ test.describe("the Cunning Folk: November", () => {
 
   test("Nov 20 with 3+ wins: the Almanack Stakes are on the chalkboard, and the starter deck is refused for lack of Coven cards", async ({ page }) => {
     await openHubOn(page, "2026-11-20", 3);
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.getByText("The Chalkboard")).toBeVisible();
     const row = page.locator(".tournament-row").filter({ hasText: "The Almanack Stakes" });
     await expect(row.getByRole("button", { name: /Enter \(13 Checks\)/ })).toBeDisabled();
@@ -76,7 +77,7 @@ test.describe("the Cunning Folk: November", () => {
 
   test("Nov 19: the Almanack Stakes are not on the chalkboard at all (PT-46)", async ({ page }) => {
     await openHubOn(page, "2026-11-19", 3);
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").first()).toBeVisible();
     await expect(page.locator(".tournament-row").filter({ hasText: "The Almanack Stakes" })).toHaveCount(0);
     await expect(page.locator("body")).not.toContainText("Mother Red Cap");

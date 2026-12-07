@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { EVENT_CARDS } from "../../src/cards/data/eventCards";
-import { SEASONS_SEEN, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readBracket, readKey, readPub, resumeFinishedTournamentMatch, START, watchErrors } from "./helpers/game";
+import { SEASONS_SEEN, expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readBracket, readKey, readPub, resumeFinishedTournamentMatch, START, watchErrors, sitDownWith, railTo } from "./helpers/game";
 
 // ATT-26: the birthday itself, and the day Hallowe'en switches off. The clock
 // is Playwright's (`page.clock.setFixedTime`), so the app reads the date the
@@ -92,7 +92,7 @@ test.describe("her birthday, Oct 30 2026", () => {
     await expectArtLoaded(page);
 
     // The chalkboard: the Wake is listed but locked behind 3 wins; the Invitational has triggered.
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" }).getByRole("button", { name: "Locked" })).toBeVisible();
     const invitational = page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" });
     await expect(invitational.getByRole("button", { name: /Enter/ })).toBeEnabled();
@@ -104,12 +104,12 @@ test.describe("her birthday, Oct 30 2026", () => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
     for (const name of ["Mr Griffin, the Unseen", "The Clockwork Pharaoh", "The Carpathian Count", "The Hampstead Wolf", "The Galvanic Creature"]) {
-      await expect(page.getByRole("button", { name: `Play ${name}` })).toBeVisible();
+      await expect(page.getByRole("button", { name: name, exact: true })).toBeVisible();
     }
     await expect(page.getByText(/Odd folk on the cellar stairs/)).toHaveCount(0);
     await expect.poll(() => sceneBackground(page)).toContain("background-the-taproom-halloween");
     await expectArtLoaded(page);
-    await page.getByRole("button", { name: "Play The Carpathian Count" }).click();
+    await sitDownWith(page, "The Carpathian Count");
     await expect(page.locator(".side-name").first()).toHaveText("The Carpathian Count");
     expectNoErrors(log);
   });
@@ -118,7 +118,7 @@ test.describe("her birthday, Oct 30 2026", () => {
     const log = watchErrors(page);
     const owned = EVENT_CARDS.map((card) => card.id);
     await openWithSave(page, { tutorialDone: true, pub: { ...PUB, collection: owned } });
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(2).locator(".deck-slot-info").click();
     for (const card of EVENT_CARDS) {
       const tile = page.locator(".deck-card-tile", { hasText: card.faces[0].name }).first();
@@ -132,7 +132,7 @@ test.describe("her birthday, Oct 30 2026", () => {
   test("The Birthday Invitational, won: three matches, the toast, The Landlady and 500 Checks", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: { ...PUB, totalWins: 0, checks: 0 } });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" }).getByRole("button", { name: /Enter/ }).click();
     await expect(page.locator(".bracket-stage")).toHaveCount(3);
 
@@ -166,7 +166,7 @@ test.describe("her birthday, Oct 30 2026", () => {
 
     // And she can build with her new card after a relaunch.
     await page.reload();
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(2).locator(".deck-slot-info").click();
     await expect(page.locator(".deck-card-tile", { hasText: "The Landlady" })).not.toHaveClass(/deck-card-tile--unowned/);
     expectNoErrors(log);
@@ -175,7 +175,7 @@ test.describe("her birthday, Oct 30 2026", () => {
   test("The All Hallows' Wake, won: three matches, Spring-Heeled Jack and 150 Checks", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     const row = page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" });
     await expect(row.getByRole("button", { name: /Enter/ })).toBeEnabled();
     await row.getByRole("button", { name: /Enter/ }).click();
@@ -200,7 +200,7 @@ test.describe("her birthday, Oct 30 2026", () => {
   test("The All Hallows' Wake, played for real: The Witching Hour is in the shared slot and the match completes", async ({ page }) => {
     const log = watchErrors(page);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" }).getByRole("button", { name: /Enter/ }).click();
     await page.getByRole("button", { name: /Play Quarterfinal/ }).click();
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
@@ -221,7 +221,7 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     await page.clock.setFixedTime(HALLOWEEN_NIGHT);
     await openWithSave(page, { tutorialDone: true, pub: { ...PUB, collection: owned } });
     // Last night of the event: everything is still there.
-    await expect(page.getByRole("button", { name: "Play The Galvanic Creature" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "The Galvanic Creature", exact: true })).toBeVisible();
     await expect.poll(() => sceneBackground(page)).toContain("halloween");
 
     await page.clock.setFixedTime(NOVEMBER_FIRST);
@@ -234,12 +234,12 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     // Sir Charles never quotes the event's lines again; none of the visitors' pickup lines appear.
     await expect(page.locator(".patron-line", { hasText: /cellar door|Turnips|draught/ })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Taproom");
 
     // Owned event cards remain owned and legal in the deck builder.
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").nth(2).locator(".deck-slot-info").click();
     for (const card of EVENT_CARDS) {
       await expect(page.locator(".deck-card-tile", { hasText: card.faces[0].name }).first()).not.toHaveClass(/deck-card-tile--unowned/);
@@ -251,13 +251,13 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     const log = watchErrors(page);
     await page.clock.setFixedTime(HALLOWEEN_NIGHT);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" }).getByRole("button", { name: /Enter/ }).click();
     await expect(page.locator(".bracket-stage")).toHaveCount(3);
 
     await page.clock.setFixedTime(NOVEMBER_FIRST);
     await page.reload();
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     const row = page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" });
     await expect(row.getByRole("button", { name: "Resume" })).toBeVisible();
     await row.getByRole("button", { name: "Resume" }).click();
@@ -277,7 +277,7 @@ test.describe("Nov 1 2026: Hallowe'en switches off", () => {
     const log = watchErrors(page);
     await page.clock.setFixedTime(NOVEMBER_FIRST);
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: /Play Constable Tobias Mudd/ }).click();
+    await sitDownWith(page, "Constable Tobias Mudd");
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const result = await playMatchToEnd(page, { seed: 77 });
     expect(["win", "loss", "draw"]).toContain(result.outcome);
@@ -293,7 +293,7 @@ test.describe("a player who misses Oct 30 itself", () => {
     test(`first opening the game on ${label}: the Invitational is waiting`, async ({ page }) => {
       await page.clock.setFixedTime(date);
       await openWithSave(page, { tutorialDone: true, pub: PUB });
-      await page.getByRole("button", { name: "The chalkboard" }).click();
+      await railTo(page, "Chalkboard");
       const row = page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" });
       await expect(row.getByRole("button", { name: /Enter/ })).toBeEnabled();
     });
@@ -302,7 +302,7 @@ test.describe("a player who misses Oct 30 itself", () => {
   test("before Oct 30 it is still invisible", async ({ page }) => {
     await page.clock.setFixedTime(noonOn(2026, 10, 29));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" })).toHaveCount(0);
   });
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { legendsInTown, OPPONENTS } from "../../src/pub/opponents";
-import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors } from "./helpers/game";
+import { expectNoErrors, leaveTable, noonOn, openWithSave, playMatchToEnd, readKey, readPub, START, watchErrors, sitDownWith, writeKey, railTo } from "./helpers/game";
 
 // One real match, played by the autopilot through the real UI, against every
 // opponent in the game: all 15 everyday opponents, the five Hallowe'en
@@ -39,7 +39,7 @@ for (const opponent of EVERYDAY) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(opponent.tier === "legend" ? dayWithLegend(opponent.id) : noonOn(2026, 11, 5));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const started = Date.now();
     const result = await playMatchToEnd(page, { seed: opponent.id.length * 31 });
@@ -57,7 +57,7 @@ for (const opponent of VISITORS) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(noonOn(2026, 10, 20));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const started = Date.now();
     const result = await playMatchToEnd(page, { seed: opponent.id.length * 17 });
@@ -72,14 +72,14 @@ test("plays out against Spring-Heeled Jack, seated in The All Hallows' Wake", as
   const log = watchErrors(page);
   await page.clock.setFixedTime(noonOn(2026, 10, 25));
   await openWithSave(page, { tutorialDone: true, pub: PUB });
-  await page.getByRole("button", { name: "The chalkboard" }).click();
+  await railTo(page, "Chalkboard");
   await page.locator(".tournament-row").filter({ hasText: "The All Hallows' Wake" }).getByRole("button", { name: /Enter/ }).click();
   // Seat Jack in the quarterfinal: the bracket draws him at random otherwise.
   const state = (await readKey<{ active: { playerMatches: { opponentId: string }[] } }>(page, "tournament-state"))!;
   state.active.playerMatches[0]!.opponentId = "spring-heeled-jack";
   await writeKey(page, "tournament-state", state);
   await page.reload();
-  await page.getByRole("button", { name: "The chalkboard" }).click();
+  await railTo(page, "Chalkboard");
   await page.getByRole("button", { name: "Resume" }).click();
   await page.getByRole("button", { name: /Play Quarterfinal/ }).click();
   await expect(page.locator(".overlay--coin-toss")).toBeVisible();
@@ -101,7 +101,7 @@ for (let n = 0; n < REPEAT; n += 1) {
     const log = watchErrors(page);
     await page.clock.setFixedTime(opponent.tier === "legend" ? dayWithLegend(opponent.id) : noonOn(2026, 11, 5));
     await openWithSave(page, { tutorialDone: true, pub: PUB });
-    await page.getByRole("button", { name: `Play ${opponent.name}` }).click();
+    await sitDownWith(page, opponent.name);
     await expect(page.locator(".overlay--coin-toss")).toBeVisible();
     const result = await playMatchToEnd(page, { seed: 1000 + n * 13 });
     console.log(`repeat ${n + 1}: ${opponent.id} ${result.outcome}, ${result.taps} taps`);

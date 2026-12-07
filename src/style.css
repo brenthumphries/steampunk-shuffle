@@ -3251,3 +3251,851 @@ body {
 .hub-moon--full {
   filter: drop-shadow(0 0 0.55rem rgba(246, 236, 190, 0.85));
 }
+
+/* ---------------------------------------------------------------------
+   UX baseline (2026-12-06): one header, three button tiers, pressed
+   states, 44pt hit areas, the patron sheet and themed form controls.
+   The brass look and the display face come with the bar-rail refit.
+--------------------------------------------------------------------- */
+
+:root {
+  --tap-min: 44px;
+}
+
+.screen-header {
+  display: grid;
+  grid-template-columns: minmax(var(--tap-min), auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+}
+
+.screen-header-title {
+  min-width: 0;
+  text-align: center;
+}
+
+.screen-header-title h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.15;
+  color: var(--amber);
+  text-wrap: balance;
+}
+
+.screen-header-title .deck-name-input {
+  width: 100%;
+}
+
+.screen-header-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: var(--tap-min);
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: var(--tap-min);
+  padding: 0 0.5rem 0 0.2rem;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.back-button-chevron {
+  font-size: 1.7rem;
+  line-height: 1;
+  margin-top: -0.15rem;
+  color: var(--amber);
+}
+
+.deck-builder-subtitle {
+  align-self: center;
+  margin: -0.4rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Tiers: .action-button is the one primary action on a screen or sheet;
+   --secondary is for repeated actions in a list and the alternatives;
+   .text-button is for leaving or declining. */
+.action-button,
+.taproom-button {
+  min-height: var(--tap-min);
+}
+
+.action-button--small {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.text-button {
+  min-height: var(--tap-min);
+  padding: 0 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  opacity: 0.75;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Pressed states: a phone has no hover, so this is the only feedback a tap
+   gets before the next screen draws. */
+.action-button,
+.taproom-button,
+.hub-action-tile,
+.back-button,
+.text-button,
+.deck-card-btn,
+.mute-toggle,
+.leave-game-button,
+.scry-arrow,
+.patron-row,
+.hub-advent {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button:active:not(:disabled),
+.taproom-button:active:not(:disabled),
+.hub-action-tile:active,
+.deck-card-btn:active:not(:disabled),
+.scry-arrow:active:not(:disabled),
+.hub-advent:active {
+  transform: translateY(2px);
+  filter: brightness(0.82);
+}
+
+.back-button:active,
+.text-button:active,
+.mute-toggle:active,
+.leave-game-button:active {
+  filter: brightness(0.75);
+  background: rgba(242, 230, 208, 0.08);
+}
+
+.patron-row:active {
+  filter: brightness(0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-button:active:not(:disabled),
+  .taproom-button:active:not(:disabled),
+  .hub-action-tile:active,
+  .deck-card-btn:active:not(:disabled),
+  .scry-arrow:active:not(:disabled),
+  .hub-advent:active {
+    transform: none;
+  }
+}
+
+/* 44pt hit areas without changing how the small controls look. */
+.card-zoom-btn::after,
+.deck-card-zoom-btn::after,
+.backroom-tile-zoom-btn::after,
+.mute-toggle::after,
+.leave-game-button::after,
+.beer-mat-dismiss::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+
+.mute-toggle,
+.leave-game-button,
+.beer-mat-dismiss {
+  position: relative;
+}
+
+.deck-card-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.1rem;
+}
+
+/* The Bar bet chip on a patron row is a marker now; the sheet holds the button. */
+.patron-barbet-chip {
+  cursor: inherit;
+}
+
+/* -- Patron sheet ------------------------------------------------------ */
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(10, 6, 2, 0.6);
+}
+
+.patron-sheet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: #241a10;
+  border-top: 1px solid var(--amber);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.patron-sheet-top {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.patron-sheet-portrait {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--amber);
+}
+
+.patron-sheet-portrait.patron-portrait--placeholder {
+  background: radial-gradient(circle at 40% 35%, #5a4630, #241a10);
+}
+
+.patron-sheet-name {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.patron-sheet .patron-line {
+  white-space: normal;
+}
+
+.patron-sheet-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.patron-sheet-actions .action-button {
+  flex: 1;
+  font-size: 1rem;
+}
+
+.patron-sheet > .text-button {
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .patron-sheet {
+    animation: sheet-rise 0.18s ease-out;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* -- Themed form controls ---------------------------------------------- */
+
+.deck-filter-select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: var(--tap-min);
+  padding: 0.4rem 2rem 0.4rem 0.7rem;
+  border-color: rgba(200, 134, 44, 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c8862c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+.deck-filter-owned-only {
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+.deck-filter-owned-only input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  border: 1px solid var(--amber);
+  border-radius: 0.25rem;
+  background: #241a10;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.deck-filter-owned-only input[type="checkbox"]::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background: var(--amber);
+  transform: scale(0);
+  transition: transform 0.08s ease-out;
+}
+
+.deck-filter-owned-only input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+.deck-filter-owned-only input[type="checkbox"]:focus-visible,
+.deck-filter-select:focus-visible,
+.back-button:focus-visible,
+.text-button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.deck-slot-in-use {
+  flex: none;
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* -- Display face (Brent's pick, 2026-12-06): Cinzel 700, bundled from
+   @fontsource/cinzel and never fetched from Google (privacy.spec.ts).
+   Titles, patron names and buttons only; card text, rules and numbers stay
+   in the system sans. ------------------------------------------------ */
+
+:root {
+  --display: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+h1,
+.overlay-title,
+.patron-section-title,
+.backroom-section-title,
+.house-rules-section-title,
+.tournament-name,
+.ledger-book-name,
+.scry-row-title,
+.patron-name,
+.patron-sheet-name,
+.hub-action-title,
+.back-button-place,
+.action-button,
+.taproom-button {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Cinzel sets wide; keep button labels from wrapping more than the sans did. */
+.action-button,
+.taproom-button {
+  font-size: 0.92em;
+}
+
+.screen-header-title h1 {
+  font-size: 1.1rem;
+}
+
+/* ---------------------------------------------------------------------
+   Brass fittings (docs/plans/ux-refit.md phase 3). All gradients and
+   shadows, no raster, so it stays crisp at any size.
+   Primary: a cast-brass plate with a bevel, engraved lettering, a rivet at
+   each end and a press-in. Secondary: dark leather with a brass inlay.
+   Tertiary: engraved brass text. Chips and gauges: brass-rimmed tokens.
+--------------------------------------------------------------------- */
+
+:root {
+  --brass-hi: #f6dc94;
+  --brass-mid: #d39a3a;
+  --brass-lo: #a56d1f;
+  --brass-deep: #7d5016;
+  --brass-edge: #5a3a10;
+  --brass-shadow: #3b250c;
+  --leather-hi: #3b2a1a;
+  --leather-lo: #24180d;
+  --rivet: radial-gradient(circle at 0.65rem 50%, var(--brass-edge) 1.6px, #fbe7ad 2.2px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 0.65rem) 50%, var(--brass-edge) 1.6px, #fbe7ad 2.2px, transparent 3.2px);
+}
+
+/* -- Primary: brass plate ---------------------------------------------- */
+
+.action-button:not(.action-button--secondary),
+.taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary) {
+  color: #2b1a07;
+  border: 1px solid var(--brass-edge);
+  border-radius: 6px;
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+  background: var(--rivet), linear-gradient(var(--brass-hi), var(--brass-mid) 48%, var(--brass-lo) 52%, var(--brass-deep));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 3px 0 var(--brass-shadow),
+    0 5px 10px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button:not(.action-button--secondary):active:not(:disabled),
+.taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary):active:not(:disabled) {
+  transform: translateY(3px);
+  filter: brightness(0.95);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 0 0 var(--brass-shadow),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.action-button:not(.action-button--secondary):disabled {
+  opacity: 0.55;
+  filter: grayscale(0.7) brightness(0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* -- Secondary: leather with a brass inlay ----------------------------- */
+
+.action-button--secondary,
+.taproom-button--secondary,
+.hub-action-tile,
+.hub-advent {
+  color: var(--ink);
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(var(--leather-hi), var(--leather-lo));
+  box-shadow:
+    inset 0 0 0 1px var(--amber),
+    inset 0 0 0 3px var(--leather-lo),
+    inset 0 0 0 4px rgba(200, 134, 44, 0.4),
+    0 2px 0 #0d0905,
+    0 4px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s ease-out;
+}
+
+.action-button--secondary:active:not(:disabled),
+.taproom-button--secondary:active:not(:disabled),
+.hub-action-tile:active,
+.hub-advent:active {
+  transform: translateY(2px);
+  filter: brightness(0.85);
+  box-shadow:
+    inset 0 0 0 1px var(--amber),
+    inset 0 0 0 3px var(--leather-lo),
+    inset 0 0 0 4px rgba(200, 134, 44, 0.4),
+    inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.action-button--secondary:disabled {
+  opacity: 0.45;
+  box-shadow: inset 0 0 0 1px rgba(200, 134, 44, 0.45);
+}
+
+.action-button--secondary.stake-card-option--selected {
+  background: linear-gradient(#5a3f1f, #3a2814);
+  box-shadow:
+    inset 0 0 0 2px var(--brass-hi),
+    inset 0 0 0 4px var(--leather-lo),
+    0 0 10px rgba(246, 220, 148, 0.35);
+}
+
+/* -- Tertiary: engraved brass text ------------------------------------- */
+
+.text-button,
+.taproom-button--tertiary {
+  color: #e0b46a;
+  opacity: 1;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* -- Chips, gauges and small round fittings ---------------------------- */
+
+.checks-badge,
+.patron-barbet-chip,
+.mute-toggle,
+.leave-game-button,
+.deck-card-btn {
+  border: 1px solid var(--brass-lo);
+  background: linear-gradient(#33241a, #1d140b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 170, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.checks-badge-value,
+.patron-barbet-chip {
+  color: var(--brass-hi);
+}
+
+.deck-card-btn:not(:disabled) {
+  color: var(--brass-hi);
+}
+
+.deck-card-btn:active:not(:disabled),
+.mute-toggle:active,
+.leave-game-button:active {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-button:not(.action-button--secondary):active:not(:disabled),
+  .taproom-button:not(.taproom-button--secondary):not(.taproom-button--tertiary):active:not(:disabled),
+  .action-button--secondary:active:not(:disabled),
+  .taproom-button--secondary:active:not(:disabled),
+  .hub-action-tile:active,
+  .hub-advent:active {
+    transform: none;
+  }
+}
+
+/* -- The bar rail (docs/plans/ux-refit.md phase 4) ----------------------
+   A flex item at the end of #app, bled out past #app's padding to the
+   screen edges, with the home indicator's inset inside it. */
+
+.bottom-rail {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0.5rem calc(-1 * max(1rem, env(safe-area-inset-right))) calc(-1 * max(1rem, env(safe-area-inset-bottom)))
+    calc(-1 * max(1rem, env(safe-area-inset-left)));
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: linear-gradient(#5a3c17, #2d1d0b);
+  border-top: 3px solid #e0a64a;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 230, 170, 0.35),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.4),
+    0 -4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.bottom-rail-stop {
+  min-height: 56px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 0 8px;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #d9c39a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-rail-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-rail-stop[aria-current="page"] {
+  color: #fff1c9;
+  background: radial-gradient(60% 70% at 50% 0, rgba(246, 220, 148, 0.35), transparent);
+}
+
+.bottom-rail-stop:active {
+  filter: brightness(0.8);
+}
+
+.bottom-rail-stop:focus-visible {
+  outline: 2px solid var(--brass-hi);
+  outline-offset: -4px;
+}
+
+.ledger-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* A screen's main action, pinned to the bottom of its scroll area, just above the rail. */
+.action-tray {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 0.7rem 0 0.2rem;
+  background: linear-gradient(rgba(26, 18, 11, 0), rgba(26, 18, 11, 0.92) 30%);
+}
+
+.action-tray > .action-button {
+  flex: 1;
+  max-width: 22rem;
+  font-size: 1rem;
+}
+
+/* A screen followed by the rail shares #app's height with it, not 100%. */
+#app > :has(~ .bottom-rail) {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.screen-header-spacer {
+  min-width: var(--tap-min);
+}
+
+.deck-meter-tray .legality-panel {
+  flex: 1;
+  max-width: 26rem;
+  background: rgba(26, 18, 11, 0.96);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.deck-meter-tray .legality-reasons {
+  max-height: 4.5em;
+  overflow-y: auto;
+}
+
+/* A beer mat on a rail screen sits above the rail, not over it. */
+#app:has(> .bottom-rail) .beer-mat {
+  bottom: calc(env(safe-area-inset-bottom) + 56px + 3px + 0.75rem);
+}
+
+/* -- Flourishes (UX refit phase 5) ------------------------------------- */
+
+/* Galvanometer: the score race between the boards (src/ui/galvanometer.ts). */
+.board-midline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.board-midline > .location-slot {
+  grid-column: 2;
+}
+
+.galvanometer {
+  grid-column: 3;
+  justify-self: end;
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.galvo-case {
+  fill: #f1e4c4;
+  stroke: var(--brass-mid);
+  stroke-width: 2.5;
+}
+
+.galvo-arc {
+  fill: none;
+  stroke: #3b2a17;
+  stroke-width: 1;
+}
+
+.galvo-tick {
+  stroke: #3b2a17;
+  stroke-width: 1;
+}
+
+.galvo-tick--zero {
+  stroke: #8f2a1c;
+  stroke-width: 1.5;
+}
+
+.galvo-legend {
+  font-family: var(--display, serif);
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: #5a4126;
+}
+
+.galvo-needle {
+  transform-box: view-box;
+  transform-origin: 44px 46px;
+  stroke: #1d140b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.galvo-needle--swing {
+  transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.galvo-pivot {
+  fill: var(--brass-deep);
+  stroke: var(--brass-hi);
+  stroke-width: 1;
+}
+
+/* Telegraph key: the match's Play confirm. A bakelite knob on a brass lever. */
+.action-bar {
+  isolation: isolate; /* the lever (::before, z-index -1) paints above the bar, below the knob */
+}
+
+.action-button.telegraph-key {
+  position: relative;
+  min-width: 7.5rem;
+  border-radius: 999px;
+  color: #f3d18a;
+  background: radial-gradient(ellipse 70% 60% at 50% 30%, #4a3526 0%, #1f140d 60%, #0b0705 100%);
+  border: 2px solid #c8913a;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 220, 160, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6),
+    0 4px 0 #6b4618,
+    0 6px 10px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+}
+
+.action-button.telegraph-key::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: -1rem;
+  top: 50%;
+  height: 0.45rem;
+  transform: translateY(-50%);
+  z-index: -1;
+  border-radius: 0.25rem;
+  background: linear-gradient(#f3d18a, #c8913a 55%, #7a5320);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.action-button.telegraph-key:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 220, 160, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 0 #6b4618,
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Pawn tickets: the Pawnbroker's window. */
+.backroom-tile.pawn-ticket {
+  color: #2b1d0e;
+  background: linear-gradient(170deg, #f4e7c8, #e6d3a6);
+  border: 1px solid #b89a63;
+  border-top: 0.3rem solid var(--family);
+  border-radius: 0.25rem;
+  -webkit-mask:
+    radial-gradient(circle at 0 1.55rem, transparent 0.38rem, #000 0.41rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 1.55rem, transparent 0.38rem, #000 0.41rem) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 1.55rem, transparent 0.38rem, #000 0.41rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 1.55rem, transparent 0.38rem, #000 0.41rem) right / 51% 100% no-repeat;
+}
+
+.pawn-ticket-number {
+  font-family: var(--display, serif);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #8f2a1c;
+  border-bottom: 1px dashed rgba(43, 29, 14, 0.4);
+  padding-bottom: 0.2rem;
+}
+
+.pawn-ticket .backroom-tile-meta,
+.pawn-ticket .backroom-tile-ability,
+.pawn-ticket .backroom-tile-chips {
+  color: #4a3520;
+  opacity: 1;
+}
+
+.pawn-ticket .backroom-tile-points {
+  background: #2b1d0e;
+  color: #f4e7c8;
+}
+
+.pawn-ticket .backroom-tile-zoom-btn {
+  color: #2b1d0e;
+  border-color: rgba(43, 29, 14, 0.5);
+}
+
+.pawn-ticket .action-button {
+  font-size: 0.68rem;
+  white-space: nowrap;
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
+}
+
+/* Chalk lettering: the chalkboard is a slate in a wooden frame. */
+.tournaments-screen .tournament-list {
+  padding: 0.75rem 0.7rem;
+  border: 0.45rem solid #5a3c1e;
+  border-radius: 0.35rem;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.06), transparent 60%),
+    radial-gradient(ellipse at 80% 85%, rgba(255, 255, 255, 0.04), transparent 55%),
+    #1f2a24;
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.6),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.tournaments-screen .tournament-row {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed rgba(240, 236, 224, 0.28);
+  border-radius: 0;
+  padding: 0.3rem 0.1rem 0.8rem;
+}
+
+.tournaments-screen .tournament-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.2rem;
+}
+
+.tournaments-screen .tournament-name,
+.tournaments-screen .tournament-meta,
+.tournaments-screen .tournament-locked,
+.tournaments-screen .tournament-blocked {
+  color: #f0ece0;
+  text-shadow:
+    0 0 1px rgba(240, 236, 224, 0.7),
+    0.5px 0.5px 2px rgba(240, 236, 224, 0.25);
+}
+
+.tournaments-screen .tournament-name {
+  letter-spacing: 0.03em;
+  transform: rotate(-0.6deg);
+  transform-origin: left center;
+}
+
+.tournaments-screen .tournament-meta {
+  opacity: 0.82;
+}
+
+.tournaments-screen .tournament-prize {
+  color: #f2d98a;
+  text-shadow: 0 0 1px rgba(242, 217, 138, 0.7);
+}

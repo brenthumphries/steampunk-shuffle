@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { starterDeck } from "../../src/cards/data/decks/starterDeck";
-import { finishedMatch, leaveTable, noonOn, openWithSave, readKey, SEASONS_SEEN, START, writeKey } from "./helpers/game";
+import { finishedMatch, leaveTable, noonOn, openWithSave, readKey, SEASONS_SEEN, START, writeKey, ledgerMenu } from "./helpers/game";
 
 // Release 1.1, design.md §12.5: several ledgers on one device, and the
 // migration that protects the one Sara already has (plan 14 §2.3).
@@ -27,7 +27,7 @@ async function finishTutorial(page: Page, pub: Record<string, unknown>): Promise
 }
 
 async function openShelf(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Ledgers" }).click();
+  await ledgerMenu(page, "Ledgers");
   await expect(page.getByRole("heading", { name: "The Ledger Shelf" })).toBeVisible();
 }
 
@@ -174,7 +174,7 @@ test.describe("the move onto the shelf (plan 14 §2.3)", () => {
     await writeKey(page, "pub-state", { ...PUB, totalWins: 40 });
     await page.reload();
     await expect(page.locator(".pub-hub-subtitle")).toHaveText("Legend of the Bridge");
-    await page.getByRole("button", { name: "Save & data" }).click();
+    await ledgerMenu(page, "Save & data");
     await page.getByRole("button", { name: "Restore the cellar copy" }).click();
     await page.getByRole("button", { name: "Yes, restore it" }).click();
     await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
@@ -230,7 +230,7 @@ test.describe("the move onto the shelf (plan 14 §2.3)", () => {
     const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("steampunk-shuffle:") && k !== "steampunk-shuffle:audio-muted"));
     expect(left).toEqual([]);
     expect((await readKey<{ totalWins: number }>(page, "pub-state"))!.totalWins).toBe(12);
-    await page.getByRole("button", { name: "Save & data" }).click();
+    await ledgerMenu(page, "Save & data");
     await expect(page.getByRole("button", { name: "Send this ledger" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Restore the cellar copy" })).toHaveCount(0);
   });

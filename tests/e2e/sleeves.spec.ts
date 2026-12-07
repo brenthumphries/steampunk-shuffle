@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY, expectNoErrors, openWithSave, readKey, watchErrors, writeKey } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, expectNoErrors, openWithSave, readKey, watchErrors, writeKey, railTo } from "./helpers/game";
 import { starterDeck } from "../../src/cards/data/decks/starterDeck";
 import { createMatch } from "../../src/engine/matchEngine";
 import { OPPONENTS_BY_ID } from "../../src/pub/opponents";
@@ -17,7 +17,7 @@ test.describe("card sleeves", () => {
 
   test("the deck builder's Sleeve picker offers The Bridge only, and the pick is saved per slot", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
 
     const picker = page.getByLabel("Sleeve");
@@ -32,7 +32,7 @@ test.describe("card sleeves", () => {
     expect(slots!.slots[1]!.sleeveId).toBeUndefined();
 
     // A different slot has its own picker, on the default.
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Back to your decks" }).click();
     await page.locator(".deck-slot-row").nth(1).locator(".deck-slot-info").click();
     await expect(page.getByLabel("Sleeve")).toHaveValue("sleeve-the-bridge");
     expectNoErrors(errors);
@@ -42,7 +42,7 @@ test.describe("card sleeves", () => {
     await openWithSave(page, { tutorialDone: true, pub: { checks: 77, totalWins: 1, opponents: {}, collection: [], lastDailyBonusDate: null, lastLostAndFoundDate: null, pawnedCards: [], pawnbrokerPurchasedToday: [], pawnbrokerPurchaseDate: null } });
     await page.waitForFunction(() => (document.querySelector("#app")?.childElementCount ?? 0) > 0);
     await expect(page.locator(".checks-badge-value")).toHaveText("77");
-    await page.getByRole("button", { name: "Build a deck" }).click();
+    await railTo(page, "Decks");
     await page.locator(".deck-slot-row").first().locator(".deck-slot-info").click();
     await expect(page.getByLabel("Sleeve").locator("option")).toHaveText(["The Bridge"]);
   });

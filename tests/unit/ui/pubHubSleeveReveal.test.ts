@@ -18,12 +18,7 @@ describe("sleeve reveal", () => {
       deckName: "The Village Constable",
       playerName: "Sara",
       onRenamePlayer: () => {},
-      onBuildDeck: () => {},
       onStartMatch: () => {},
-      onOpenTournaments: () => {},
-      onOpenBackRoom: () => {},
-      onOpenSaveData: () => {},
-      onOpenHouseRules: () => {},
       pendingReveals: [{ title: "From the cellar", cardId: "", sleeveId: DEFAULT_SLEEVE_ID }],
     });
     const overlay = root.querySelector(".overlay--reveal-sleeve");

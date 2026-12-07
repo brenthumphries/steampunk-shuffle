@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIET_PRE_BIRTHDAY } from "./helpers/game";
+import { QUIET_PRE_BIRTHDAY, railTo } from "./helpers/game";
 
 // Plan step 2.4's exit check: "Play through a bracket; prizes awarded;
 // date trigger tested by faking the clock." Full AI-paced bracket play
@@ -31,7 +31,7 @@ test.describe("tournaments (plan step 2.4)", () => {
   });
 
   test("a new player sees the Tuesday Knockout open and the rest locked", async ({ page }) => {
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.getByText("The Chalkboard")).toBeVisible();
 
     const knockoutRow = page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" });
@@ -54,13 +54,13 @@ test.describe("tournaments (plan step 2.4)", () => {
     // landed in showPubHub's optional pendingReveals param — pubHubScreen.ts
     // then tried to spread it as an array and threw. Caught during plan
     // step 3.5's manual verification, unrelated to that step's own changes.
-    await page.getByRole("button", { name: "The chalkboard" }).click();
-    await page.getByRole("button", { name: "Back to the bar" }).click();
+    await railTo(page, "Chalkboard");
+    await railTo(page, "Taproom");
     await expect(page.getByRole("heading", { name: "The Wheatstone Bridge" })).toBeVisible();
   });
 
   test("entering the Tuesday Knockout is blocked without enough Checks, and unblocked once earned", async ({ page }) => {
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     const knockoutRow = page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" });
     await expect(knockoutRow.getByRole("button", { name: /Enter/ })).toBeDisabled();
     await expect(knockoutRow.getByText(/Need 20 Checks/)).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("tournaments (plan step 2.4)", () => {
       localStorage.setItem(L("pub-state"), JSON.stringify({ checks: 100, totalWins: 0, opponents: {}, collection: [], lastDailyBonusDate: null }));
     });
     await page.reload();
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     const refreshedRow = page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" });
     await expect(refreshedRow.getByRole("button", { name: /Enter/ })).toBeEnabled();
   });
@@ -96,7 +96,7 @@ test.describe("tournaments (plan step 2.4)", () => {
     });
     await page.reload();
 
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await page.locator(".tournament-row").filter({ hasText: "The Tuesday Knockout" }).getByRole("button", { name: /Enter/ }).click();
 
     await expect(page.getByText("The Tuesday Knockout")).toBeVisible();
@@ -122,7 +122,7 @@ test.describe("tournaments (plan step 2.4)", () => {
   });
 
   test("the Birthday Invitational is invisible before October 30 and appears once the date trigger fires", async ({ page }) => {
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     await expect(page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" })).toHaveCount(0);
 
     // Faking the clock (design.md's exit check) by writing the triggered flag directly, same as seeding pub-state above for Checks/wins.
@@ -138,7 +138,7 @@ test.describe("tournaments (plan step 2.4)", () => {
       localStorage.setItem(L("tournament-state"), JSON.stringify({ invitationalTriggered: true, active: null }));
     });
     await page.reload();
-    await page.getByRole("button", { name: "The chalkboard" }).click();
+    await railTo(page, "Chalkboard");
     const row = page.locator(".tournament-row").filter({ hasText: "The Birthday Invitational" });
     await expect(row.getByRole("button", { name: /Enter/ })).toBeVisible();
     await expect(row.getByRole("button", { name: /Enter/ })).toBeEnabled();

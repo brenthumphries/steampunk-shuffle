@@ -24,8 +24,8 @@ import {
 import { playAITurn, type Difficulty } from "../ai/aiOpponent.ts";
 import { abilityLines, describeAutoTarget, effectPromptLabel, keywordChips } from "./cardText.ts";
 import { buildCardZoomEl } from "./cardZoom.ts";
+import { buildGalvanometer } from "./galvanometer.ts";
 import { currentStep, isReadyToConfirm, stagePlay, toChooserSelections, toggleTarget, type StagedPlay } from "../match/humanTurn.ts";
-import { hapticTap } from "../native/haptics.ts";
 import { buildTargetChooser } from "../match/targetChooser.ts";
 import { buildScryChooser, nextScryRequest } from "../match/scryPreview.ts";
 import { draftToChoice, moveWithin, startDraft, toggleZone, type ScryDraft } from "../match/scryDraft.ts";
@@ -264,6 +264,8 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
     return new Set(s.players[HUMAN].hand.map((c) => c.instanceId));
   }
   let handAnimSnapshot: Set<string> = snapshotHumanHand(state);
+  /** Where the galvanometer's needle stood at the last render, so the next one swings from there. */
+  let galvoDeg: number | undefined;
 
   /** Plan step 3.3 extension: round/whose-turn "as of last render", so the HUD can flag a just-advanced round or just-changed turn for its handoff animation — same deferred-update timing as the snapshots above (see afterCommit). */
   let hudAnimSnapshot: { round: number; activePlayer: PlayerId } = { round: state.round, activePlayer: currentPlayer(state) };
@@ -733,7 +735,6 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
   }
 
   function commitHumanPlay(instanceId: string | undefined, chooser?: TargetChooser, scryAnswers: readonly ScryChoice[] = []): void {
-    hapticTap();
     const prevRoundCount = state.roundHistory.length;
     const hintSnapshot = captureHintSnapshot();
     const playedCard = instanceId === undefined ? undefined : state.players[HUMAN].hand.find((c) => c.instanceId === instanceId)?.card;
@@ -1099,7 +1100,7 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
       cancelBtn.addEventListener("click", cancelStaging);
       buttons.appendChild(cancelBtn);
       if (isReadyToConfirm(phase.play)) {
-        const confirmBtn = el("button", "action-button", "Play");
+        const confirmBtn = el("button", "action-button telegraph-key", "Play");
         confirmBtn.type = "button";
         confirmBtn.addEventListener("click", confirmStaging);
         buttons.appendChild(confirmBtn);
@@ -1342,7 +1343,18 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
     const boardArea = el("div", "board-area" + (resolvePlan.grouped ? " board-area--group-resolve" : ""));
     boardArea.appendChild(buildSideLabel(AI, options.aiName, options.aiPortraitArtId, revealResult?.scores[AI]));
     boardArea.appendChild(buildBoardRow(AI, resolvePlan, frozenFor(AI)));
-    boardArea.appendChild(buildLocationSlot());
+    const midline = el("div", "board-midline");
+    midline.appendChild(buildLocationSlot());
+    const galvo = buildGalvanometer({
+      human: revealResult?.scores[HUMAN] ?? boardScore(state, HUMAN),
+      ai: revealResult?.scores[AI] ?? boardScore(state, AI),
+      aiName: options.aiName,
+      fromDeg: galvoDeg,
+      animate: !reducedMotion,
+    });
+    galvoDeg = galvo.deg;
+    midline.appendChild(galvo.el);
+    boardArea.appendChild(midline);
     boardArea.appendChild(buildBoardRow(HUMAN, resolvePlan, frozenFor(HUMAN)));
     boardArea.appendChild(buildSideLabel(HUMAN, "You", undefined, revealResult?.scores[HUMAN]));
     screen.appendChild(boardArea);

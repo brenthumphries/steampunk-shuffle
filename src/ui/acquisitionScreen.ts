@@ -7,6 +7,8 @@
 // Bar Bet (§11.5) isn't here — it's a pre-match step, wired into
 // src/ui/pubHubScreen.ts instead, since it needs an opponent in play.
 
+import { buildBottomRail, type RailNav } from "./bottomRail.ts";
+import { buildScreenHeader } from "./screenHeader.ts";
 import { abilityLines, keywordChips } from "./cardText.ts";
 import { buildCardZoomOverlay } from "./cardZoom.ts";
 import { ACQUIRABLE_CARDS_BY_ID } from "../pub/acquirableCards.ts";
@@ -20,7 +22,8 @@ import { lostAndFoundExtraAvailable, lostAndFoundUpgradeActive, markOneShotUsed,
 import { today } from "../events/eventClock.ts";
 
 export interface AcquisitionScreenOptions {
-  onBack: () => void;
+  /** The bar rail (docs/plans/ux-refit.md): the way back to the taproom and everywhere else. */
+  rail: RailNav;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -36,6 +39,13 @@ function artUrl(assetId: string): string {
 
 function capitalize(s: string): string {
   return s.length === 0 ? s : s[0]!.toUpperCase() + s.slice(1);
+}
+
+/** A pawn ticket's four-digit number: the same card always gets the same ticket. */
+export function pawnTicketNumber(cardId: string): string {
+  let h = 0;
+  for (const ch of cardId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return String(h % 10000).padStart(4, "0");
 }
 
 function cardDisplayName(cardId: string): string {
@@ -137,8 +147,11 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
     const grid = el("div", "backroom-grid");
     for (const slot of pawnbrokerWindow(pub, today())) {
       const face = slot.card.faces[0];
-      const tile = el("div", "backroom-tile");
+      const tile = el("div", "backroom-tile pawn-ticket");
       tile.dataset.family = face.family;
+      const ticketNo = el("span", "pawn-ticket-number", `No. ${pawnTicketNumber(slot.card.id)}`);
+      ticketNo.setAttribute("aria-hidden", "true");
+      tile.appendChild(ticketNo);
       tile.appendChild(el("span", "backroom-tile-points", String(face.points)));
       tile.appendChild(el("span", "backroom-tile-name", face.name));
       tile.appendChild(el("span", "backroom-tile-meta", `${capitalize(face.type)} · ${slot.card.rarity}${slot.isPawned ? " · pawned" : ""}`));
@@ -153,7 +166,7 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
         render();
       });
       tile.appendChild(zoomBtn);
-      const btn = el("button", "action-button", `Take my Checks — ${slot.price}`);
+      const btn = el("button", "action-button action-button--secondary action-button--small", `Take my Checks — ${slot.price}`);
       btn.type = "button";
       btn.disabled = !canAfford(pub, slot.price);
       btn.addEventListener("click", () => buy(slot));
@@ -197,7 +210,7 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
         }
       } else {
         const fee = tinkerFee(pub, today(), TINKER_FEE_CHECKS);
-        const btn = el("button", "action-button", fee === 0 ? "Fuse (free today)" : `Fuse (${fee} Checks)`);
+        const btn = el("button", "action-button action-button--secondary", fee === 0 ? "Fuse (free today)" : `Fuse (${fee} Checks)`);
         btn.type = "button";
         btn.disabled = pub.checks < fee;
         btn.addEventListener("click", () => {
@@ -260,23 +273,16 @@ export function mountAcquisitionScreen(root: HTMLElement, options: AcquisitionSc
     const screen = el("div", "backroom-screen");
     screen.style.setProperty("--scene-bg", `url(${artUrl("background-the-cellar")})`);
 
-    const header = el("div", "pub-hub-header");
-    const backBtn = el("button", "taproom-button taproom-button--secondary", "Back to the bar");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", options.onBack);
-    header.appendChild(backBtn);
-    header.appendChild(el("h1", "backroom-title", "The Back Room"));
-    const checksBadge = el("div", "checks-badge");
-    checksBadge.appendChild(el("span", "checks-badge-value", String(pub.checks)));
-    checksBadge.appendChild(el("span", "checks-badge-label", "Checks"));
-    header.appendChild(checksBadge);
-    screen.appendChild(header);
+    screen.appendChild(
+      buildScreenHeader({ title: "The Back Room", titleClass: "backroom-title", checks: pub.checks }),
+    );
 
     screen.appendChild(buildLostAndFoundSection());
     screen.appendChild(buildPawnbrokerSection());
     screen.appendChild(buildTinkersBenchSection());
 
     root.appendChild(screen);
+    root.appendChild(buildBottomRail(options.rail));
     if (revealCardId) root.appendChild(buildRevealOverlay(revealCardId));
     if (zoomedCardId) {
       const card = ACQUIRABLE_CARDS_BY_ID.get(zoomedCardId);

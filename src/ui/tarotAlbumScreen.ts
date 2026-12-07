@@ -2,6 +2,7 @@
 // the art; unlocked and not yet drawn shows a face-down back; locked shows a
 // silhouette. Tapping a slot shows what Pixie said (once drawn).
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import { hasDrawn, isUnlocked } from "../booth/booth.ts";
 import { describeOmen } from "../booth/omens.ts";
 import { TAROT, type TarotArcana } from "../booth/tarot.ts";
@@ -61,13 +62,7 @@ export function mountTarotAlbumScreen(root: HTMLElement, options: TarotAlbumOpti
     if (torn) return;
     root.replaceChildren();
     const screen = el("div", "booth-screen tarot-album");
-    const header = el("div", "pub-hub-header");
-    const back = el("button", "taproom-button taproom-button--secondary", "Back");
-    back.type = "button";
-    back.addEventListener("click", options.onBack);
-    header.appendChild(back);
-    header.appendChild(el("h1", "backroom-title", "Tarot album"));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Back", name: "Back", onClick: options.onBack }, title: "Tarot album", titleClass: "backroom-title" }));
 
     const drawn = TAROT.filter((a) => hasDrawn(pub, a.id)).length;
     screen.appendChild(el("p", "booth-note", `${drawn} of ${TAROT.length} drawn`));

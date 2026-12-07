@@ -4,6 +4,7 @@
 // bracket is created (src/tournaments/bracket.ts) and never changes. Same
 // DOM-glue/full-rebuild pattern as the other screens.
 
+import { buildScreenHeader } from "./screenHeader.ts";
 import type { Card } from "../cards/cardTypes.ts";
 import { abilityLines, keywordChips } from "./cardText.ts";
 import { currentMatchIndex, ROUND_NAMES, type BracketRoundIndex, type TournamentBracket } from "../tournaments/bracket.ts";
@@ -159,13 +160,7 @@ export function mountBracketScreen(root: HTMLElement, options: BracketScreenOpti
     root.replaceChildren();
     const screen = el("div", "bracket-screen");
 
-    const header = el("div", "tournaments-header");
-    const backBtn = el("button", "taproom-button taproom-button--secondary", "Back to the chalkboard");
-    backBtn.type = "button";
-    backBtn.addEventListener("click", options.onLeave);
-    header.appendChild(backBtn);
-    header.appendChild(el("h1", "tournaments-title", tournament.name));
-    screen.appendChild(header);
+    screen.appendChild(buildScreenHeader({ back: { place: "Chalkboard", name: "Back to the chalkboard", onClick: options.onLeave }, title: tournament.name, titleClass: "tournaments-title" }));
 
     const ladder = el("div", "bracket-ladder");
     ladder.appendChild(buildStageRow(0));
