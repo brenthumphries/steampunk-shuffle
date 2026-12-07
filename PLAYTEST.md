@@ -53,6 +53,16 @@ newcomer will hit it and be confused or misled, **P3** = polish.
 
 ## P3 — Balance / polish / idea
 
+### PT-55: A face-down card's name and points are printed over the sleeve's centre medallion (default and Starfield)
+- **Seen:** 2026-12-07 (x1), R1.1 ship-gate playtest, Chromium 402x874, deployed fb06da4
+- **Repro:** Jan 12 2027 save owning Starfield, set on slot 1 in the deck builder; resume a match with a face-down card on each side. The "2 / Bramwell" label sits on the Starfield medallion and the opponent's "2 / Detective Sergeant Vale" over the default back's pattern; both read but with low contrast.
+- **Context:** sleeve itself works (right art on the player's side, default for the opponent, `data-sleeve` correct). Polish only; may be the intended face-down look.
+- **Likely location:** `.card--facedown` label styling in `src/style.css` (guess)
+
+### PT-54: Dev-clock check list expected a full moon on 3 Jan 2027; the app shows a waning crescent (the app is right)
+- **Seen:** 2026-12-07 (x1), R1.1 ship-gate playtest
+- **Note:** the ship-gate brief said "Jan 3 2027 (full)". Full moons are 24 Dec 2026 and 22 Jan 2027; the hub shows `full` on both and `waning-crescent` on 2 and 3 Jan, last quarter on 1 Jan. No bug; filed so the checklist is corrected.
+
 ### PT-52: Receive screen for the same ledger does not say which copy is newer
 - **Seen:** 2026-11-20 (x1), X-T
 - **Note:** plan 14 §2.1 says the screen shows which copy is newer ("This copy: last played 3 Dec, 41 wins. The one you're receiving: 5 Dec, 44 wins."). The built screen (`webflow-24-receive-same-id.jpg`) shows both summaries and dates under "Which copy do you want?" with Replace (backup first) / Keep both / Cancel, but no newer/older wording and no extra confirm when both copies have been played since the send. Replace does take the backup first. Judgment call for Brent whether the plain dates are enough.

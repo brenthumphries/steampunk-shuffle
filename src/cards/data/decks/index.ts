@@ -30,6 +30,9 @@ import { redCapsDeck } from "./redCap.ts";
 import { mrPocketts } from "./mrPockett.ts";
 import { ghostOfChristmasPresentsDeck } from "./ghostOfChristmasPresent.ts";
 import { ghostOfChristmasYetToComesDeck } from "./ghostOfChristmasYetToCome.ts";
+import { carolineHerschelsDeck } from "./carolineHerschel.ts";
+import { timeTravellersDeck } from "./timeTraveller.ts";
+import { captainStarlingsDeck } from "./captainStarling.ts";
 import type { Deck } from "../../cardTypes.ts";
 
 export * from "./starterDeck.ts";
@@ -60,6 +63,9 @@ export * from "./redCap.ts";
 export * from "./mrPockett.ts";
 export * from "./ghostOfChristmasPresent.ts";
 export * from "./ghostOfChristmasYetToCome.ts";
+export * from "./carolineHerschel.ts";
+export * from "./timeTraveller.ts";
+export * from "./captainStarling.ts";
 
 export const KNOWN_DECKS: { name: string; deck: Deck }[] = [
   { name: "Starter (Village Constable)", deck: starterDeck },
@@ -90,6 +96,9 @@ export const KNOWN_DECKS: { name: string; deck: Deck }[] = [
   { name: "Mr Pockett, Toymaker", deck: mrPocketts },
   { name: "The Ghost of Christmas Present", deck: ghostOfChristmasPresentsDeck },
   { name: "The Ghost of Christmas Yet to Come", deck: ghostOfChristmasYetToComesDeck },
+  { name: "Caroline Herschel", deck: carolineHerschelsDeck },
+  { name: "The Time Traveller", deck: timeTravellersDeck },
+  { name: "Captain Starling", deck: captainStarlingsDeck },
 ];
 
 /** Regular-tier decks (design.md §9.1), for the starter-vs-Regular check (§12.2). */
@@ -99,7 +108,7 @@ export const REGULAR_DECK_NAMES = ["Constable Tobias Mudd", "Old Nell Ashby", '"
 export const SEASONED_DECK_NAMES = ["Inspector Bucket", "Ada Lovelace", "Irene Adler", "Charles Dickens"];
 
 /** Seasonal visitor decks (seasonal-events-plan.md §3), balanced against Seasoned-tier intent (design.md §9.2). */
-export const VISITOR_DECK_NAMES = ["Mr Griffin", "The Clockwork Pharaoh", "The Carpathian Count", "The Hampstead Wolf", "The Galvanic Creature", "Mother Shipton", "Dr John Dee", "Mr Pockett, Toymaker", "The Ghost of Christmas Present"];
+export const VISITOR_DECK_NAMES = ["Mr Griffin", "The Clockwork Pharaoh", "The Carpathian Count", "The Hampstead Wolf", "The Galvanic Creature", "Mother Shipton", "Dr John Dee", "Mr Pockett, Toymaker", "The Ghost of Christmas Present", "Caroline Herschel", "The Time Traveller"];
 
 /** The All Hallows' Wake's own legend (seasonal-events-plan.md §3.3): Legend dial, tournament only, so not part of the Legend-vs-starter check (§9.3). */
 export const WAKE_LEGEND_DECK_NAME = "Spring-Heeled Jack";

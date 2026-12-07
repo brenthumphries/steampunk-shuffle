@@ -1,0 +1,134 @@
+{
+  "_readme": "January (The Aether Voyage) art, sheet 11. Prompts live in docs/plans/monthly/03-january.md §9 (the Gemini one-shot), so each row's prompt points there. Asset ids and categories follow that section; the seed mirrors sheet-9. Written by the J-C content agent on 2026-12-01.",
+  "seed": {
+    "alwaysAttach": [
+      "art/reference/The_Wheatstone_Bridge_taproom.jpeg"
+    ],
+    "byFamily": {
+      "irregulars": "public/art/portrait-ada-lovelace.webp",
+      "foundry": "public/art/portrait-ada-lovelace.webp",
+      "coven": "public/art/portrait-dr-jekyll-mr-hyde.webp"
+    }
+  },
+  "rows": [
+    {
+      "assetId": "background-the-taproom-aether-voyage",
+      "category": "background",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Taproom variant, 9:16. Event dressing.taproomArtId."
+    },
+    {
+      "assetId": "portrait-caroline-herschel",
+      "category": "portrait",
+      "family": "irregulars",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Visitor portrait (Caroline Herschel)."
+    },
+    {
+      "assetId": "caroline-herschel",
+      "category": "character",
+      "family": "irregulars",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Visitor card art and legendary signature card."
+    },
+    {
+      "assetId": "portrait-time-traveller",
+      "category": "portrait",
+      "family": "foundry",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Visitor portrait (The Time Traveller, before his journey)."
+    },
+    {
+      "assetId": "time-traveller",
+      "category": "character",
+      "family": "foundry",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Two-faced card, front face (Persist, Draw 1)."
+    },
+    {
+      "assetId": "time-traveller-returned",
+      "category": "character",
+      "family": "foundry",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Two-faced card, back face (The Traveller, Returned)."
+    },
+    {
+      "assetId": "portrait-captain-starling",
+      "category": "portrait",
+      "family": "irregulars",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Tournament boss portrait (giftOnly)."
+    },
+    {
+      "assetId": "captain-starling",
+      "category": "character",
+      "family": "irregulars",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Tournament boss card art and legendary (giftOnly)."
+    },
+    {
+      "assetId": "a-very-small-robot",
+      "category": "character",
+      "family": "foundry",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Event card (Friend +2, giftOnly)."
+    },
+    {
+      "assetId": "the-quadrantids",
+      "category": "headline",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Event headline (Quadrantids)."
+    },
+    {
+      "assetId": "greenwich-time-ball",
+      "category": "gadget",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Event gadget (Persist, Draw 1)."
+    },
+    {
+      "assetId": "the-grand-orrery",
+      "category": "location",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Meridian Cup house Location."
+    },
+    {
+      "assetId": "moon-water",
+      "category": "gadget",
+      "family": "coven",
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Coven gadget (Full Moon +2)."
+    },
+    {
+      "assetId": "almanack-aquarius",
+      "category": "almanack",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Almanack headline, frame almanack, glyph U+2652."
+    },
+    {
+      "assetId": "tarot-the-emperor",
+      "category": "tarot",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Tarot, 2:3 (thread item IV The Emperor)."
+    },
+    {
+      "assetId": "tarot-the-star",
+      "category": "tarot",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Tarot, 2:3 (thread item XVII The Star)."
+    },
+    {
+      "assetId": "sleeve-starfield",
+      "category": "sleeve",
+      "family": null,
+      "prompt": "See docs/plans/monthly/03-january.md §9.",
+      "notes": "Card back for The Aether Voyage's sleeve (3 wins in January)."
+    }
+  ]
+}

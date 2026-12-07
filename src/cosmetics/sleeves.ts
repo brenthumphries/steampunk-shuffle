@@ -18,8 +18,10 @@ export interface Sleeve {
 
 export const DEFAULT_SLEEVE: Sleeve = { id: DEFAULT_SLEEVE_ID, name: "The Bridge", artId: "card-back", source: { kind: "default" } };
 
-/** Every sleeve in the game. A month's pack adds its sleeve here (J-C adds `sleeve-starfield`) and names it in its event's `sleeveId`. */
-export const SLEEVES: readonly Sleeve[] = [DEFAULT_SLEEVE];
+/** Every sleeve in the game. A month's pack adds its sleeve here and names it in its event's `sleeveId`. */
+export const SLEEVE_STARFIELD: Sleeve = { id: "sleeve-starfield", name: "Starfield", artId: "sleeve-starfield", source: { kind: "event", eventId: "aether-voyage" } };
+
+export const SLEEVES: readonly Sleeve[] = [DEFAULT_SLEEVE, SLEEVE_STARFIELD];
 
 export const SLEEVES_BY_ID: ReadonlyMap<string, Sleeve> = new Map(SLEEVES.map((s) => [s.id, s]));
 
