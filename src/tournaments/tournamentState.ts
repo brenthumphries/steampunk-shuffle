@@ -64,6 +64,7 @@ const KNOWN_TOURNAMENT_IDS: Record<TournamentId, true> = {
   "all-hallows-wake": true,
   "almanack-stakes": true,
   "fireside-circle": true,
+  "meridian-cup": true,
 };
 
 export function isValidTournamentId(value: unknown): value is TournamentId {
