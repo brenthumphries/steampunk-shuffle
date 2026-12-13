@@ -2241,6 +2241,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  height: 100%;
+  overflow-y: auto;
   /* The cellar background (step 3.2) — Sir Charles's machinery, ale
      casks, and the room legends "come up the stairs" from (design.md
      §1.2, §9.3) — fits the Back Room's fusing/trading vibe. Same
