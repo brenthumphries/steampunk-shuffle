@@ -54,6 +54,12 @@ export interface Keywords {
   moonrise?: number;
   /** Full Moon +N (design.md §5.17): worth N more in a match begun on a night around a real full moon. */
   fullMoon?: number;
+  /**
+   * Devoted (design.md §5.18): worth `amount` more while a face-up card with
+   * the id `partner` is on the same side. One-directional; the partner needs
+   * nothing in return.
+   */
+  devoted?: { partner: string; amount: number };
 }
 
 export const TRIGGERS = [

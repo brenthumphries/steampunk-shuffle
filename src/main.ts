@@ -37,6 +37,8 @@ import { mountAdventScreen } from "./ui/adventScreen.ts";
 import { liveAdvent } from "./events/advent.ts";
 import { mountBoothScreen } from "./ui/boothScreen.ts";
 import { PIXIE_HOST_ID } from "./booth/booth.ts";
+import { mountLetterAlbumScreen } from "./ui/letterAlbumScreen.ts";
+import { albumEntries, markLetterOpened, waitingLetter } from "./letters/lettersLogic.ts";
 import { mountTarotAlbumScreen } from "./ui/tarotAlbumScreen.ts";
 import { hostMet } from "./events/arrivals.ts";
 import { awardSleeves, recordEventWin, SLEEVE_AWARD_LINE } from "./cosmetics/sleeveAward.ts";
@@ -231,6 +233,7 @@ function showPubHub(pendingReveals?: PendingReveal[]): void {
     savePubState(markBannerSeen(pubNow, banner.eventId, banner.year));
     notices.push(banner.text);
   }
+  const waitingNow = waitingLetter(pubNow, date);
   teardownScreen?.();
   teardownScreen = undefined;
   app!.replaceChildren();
@@ -252,6 +255,9 @@ function showPubHub(pendingReveals?: PendingReveal[]): void {
     rail: railFor("taproom"),
     onOpenBooth: hostMet(pubNow, PIXIE_HOST_ID) ? showBooth : undefined,
     onOpenAdvent: liveAdvent(date) ? showAdvent : undefined,
+    letter: waitingNow
+      ? { letter: waitingNow.letter, onOpened: () => savePubState(markLetterOpened(loadPubState(), waitingNow.letter.id, waitingNow.year)) }
+      : undefined,
     pendingReveals,
     notices,
     hint,
@@ -280,6 +286,13 @@ function showTarotAlbum(back: () => void): void {
   teardownScreen = undefined;
   app!.replaceChildren();
   teardownScreen = mountTarotAlbumScreen(app!, { onBack: back });
+}
+
+function showLetterAlbum(): void {
+  teardownScreen?.();
+  teardownScreen = undefined;
+  app!.replaceChildren();
+  teardownScreen = mountLetterAlbumScreen(app!, { onBack: startDeckBuilder });
 }
 
 function showBackRoom(): void {
@@ -537,6 +550,7 @@ function startDeckBuilder(): void {
       selectedDeckName = name;
     },
     onOpenTarotAlbum: hostMet(loadPubState(), PIXIE_HOST_ID) ? () => showTarotAlbum(startDeckBuilder) : undefined,
+    onOpenLetters: albumEntries(loadPubState()).length > 0 ? showLetterAlbum : undefined,
   });
 }
 

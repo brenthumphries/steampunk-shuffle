@@ -86,6 +86,7 @@ export function migrateSaveFile(file: SaveFile, migrationDate: string = localDat
       ledger: parseLedger(pub.ledger, migrationDate),
       ownedSleeves: parseOwnedSleeves(pub.ownedSleeves),
       eventWins: pub.eventWins ?? {},
+      lettersOpened: pub.lettersOpened ?? {},
     },
   };
 }

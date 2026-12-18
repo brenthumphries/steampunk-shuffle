@@ -402,13 +402,20 @@ export function isFinalRound(state: MatchState): boolean {
   return state.roundHistory.some((r) => r.round < state.round && r.winner !== "tie");
 }
 
-/** Printed + one-shot bonuses + Friend + Moonrise + Full Moon, but *not* continuous buffs (see effectivePoints). */
+/** Devoted (§5.18): any face-up card with the partner's id on the owner's side, other than the card itself. Copies don't stack. */
+export function hasDevotedPartner(state: MatchState, owner: PlayerId, bc: BoardCard, partnerId: string): boolean {
+  return state.players[owner].board.some((other) => other.instanceId !== bc.instanceId && other.faceUp && other.card.id === partnerId);
+}
+
+/** Printed + one-shot bonuses + Friend + Moonrise + Full Moon + Devoted, but *not* continuous buffs (see effectivePoints). */
 function basePoints(state: MatchState, owner: PlayerId, bc: BoardCard): number {
   if (!bc.faceUp) return 0;
   const face = activeFace(bc);
   let pts = face.points + bc.bonusPoints;
   if (face.keywords?.moonrise !== undefined && isFinalRound(state)) pts += face.keywords.moonrise;
   if (face.keywords?.fullMoon !== undefined && state.fullMoon) pts += face.keywords.fullMoon;
+  const devoted = face.keywords?.devoted;
+  if (devoted && hasDevotedPartner(state, owner, bc, devoted.partner)) pts += devoted.amount;
   if (face.keywords?.friend !== undefined) {
     const hasOtherFriend = state.players[owner].board.some(
       (other) => other.instanceId !== bc.instanceId && other.faceUp && activeFace(other).keywords?.friend !== undefined,

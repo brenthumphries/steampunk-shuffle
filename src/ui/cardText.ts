@@ -4,6 +4,7 @@
 // generically from design.md §5's keyword/effect vocabulary.
 
 import { EVERY_BOARD_CARD } from "../cards/data/almanack.ts";
+import { ACQUIRABLE_CARDS_BY_ID } from "../pub/acquirableCards.ts";
 import type { Ability, CardFace, Effect, Target, TargetFilter } from "../cards/cardTypes.ts";
 
 const TRIGGER_LABEL: Record<Ability["trigger"], string | undefined> = {
@@ -23,6 +24,7 @@ export function keywordChips(face: CardFace): string[] {
   if (kw?.undying) chips.push("Undying");
   if (kw?.moonrise !== undefined) chips.push(`Moonrise +${kw.moonrise}`);
   if (kw?.fullMoon !== undefined) chips.push(`Full Moon +${kw.fullMoon}`);
+  if (kw?.devoted) chips.push(`Devoted +${kw.devoted.amount}`);
   // Scry is an effect, not a static keyword, but reads as one on the card (design.md §5.16).
   for (const ability of face.abilities ?? []) {
     for (const effect of ability.effects) if (effect.effect === "scry") chips.push(`Scry ${effect.amount}`);
@@ -38,6 +40,7 @@ const KEYWORD_LABEL: Record<keyof NonNullable<CardFace["keywords"]>, string> = {
   undying: "Undying",
   moonrise: "Moonrise",
   fullMoon: "Full Moon",
+  devoted: "Devoted",
 };
 
 function describeSide(side: Target["side"]): string {
@@ -125,13 +128,24 @@ function describeEffect(effect: Effect): string {
   }
 }
 
-/** One line per ability, e.g. "On Play: Flip an opposing card worth 3 or less." Continuous abilities omit the label. */
+/** Devoted's reminder text (design.md §5.18), naming the partner; a partner that isn't in the registry falls back to its id. */
+export function devotedReminder(face: CardFace): string | undefined {
+  const devoted = face.keywords?.devoted;
+  if (!devoted) return undefined;
+  const partner = ACQUIRABLE_CARDS_BY_ID.get(devoted.partner)?.faces[0].name ?? devoted.partner;
+  return `(Worth ${devoted.amount} more while ${partner} is face-up on your side.)`;
+}
+
+/** One line per ability, e.g. "On Play: Flip an opposing card worth 3 or less." Continuous abilities omit the label. Devoted's reminder comes last. */
 export function abilityLines(face: CardFace): string[] {
-  return (face.abilities ?? []).map((ability) => {
+  const lines = (face.abilities ?? []).map((ability) => {
     const body = ability.effects.map(describeEffect).join(" ");
     const label = TRIGGER_LABEL[ability.trigger];
     return label ? `${label}: ${body}` : body;
   });
+  const reminder = devotedReminder(face);
+  if (reminder) lines.push(reminder);
+  return lines;
 }
 
 /**

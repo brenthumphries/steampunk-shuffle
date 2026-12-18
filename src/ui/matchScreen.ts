@@ -22,6 +22,7 @@ import {
   type TargetChooser,
 } from "../engine/matchEngine.ts";
 import { playAITurn, type Difficulty } from "../ai/aiOpponent.ts";
+import { drawBondThreads } from "./bondThreads.ts";
 import { abilityLines, describeAutoTarget, effectPromptLabel, keywordChips } from "./cardText.ts";
 import { buildCardZoomEl } from "./cardZoom.ts";
 import { buildGalvanometer } from "./galvanometer.ts";
@@ -1044,6 +1045,7 @@ export function mountMatchScreen(root: HTMLElement, options: MatchScreenOptions)
         }),
       );
     }
+    drawBondThreads(row, board);
     return row;
   }
 

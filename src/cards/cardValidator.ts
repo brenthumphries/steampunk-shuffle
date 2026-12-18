@@ -191,6 +191,19 @@ function validateKeywords(keywords: unknown, path: string, errors: string[]): vo
   if (k.fullMoon !== undefined && (!isInteger(k.fullMoon) || k.fullMoon < 1)) {
     errors.push(`${path}.fullMoon: expected a positive integer`);
   }
+  if (k.devoted !== undefined) {
+    const d = k.devoted as Partial<NonNullable<Keywords["devoted"]>> | null;
+    if (typeof d !== "object" || d === null) {
+      errors.push(`${path}.devoted: expected an object { partner, amount }`);
+    } else {
+      if (typeof d.partner !== "string" || d.partner.length === 0) {
+        errors.push(`${path}.devoted.partner: expected a card id`);
+      }
+      if (!isInteger(d.amount) || (d.amount as number) < 1) {
+        errors.push(`${path}.devoted.amount: expected a positive integer`);
+      }
+    }
+  }
 }
 
 function pointRangeFor(type: CardType, rarity: Rarity): readonly [number, number] {
@@ -300,4 +313,24 @@ export function validateCard(card: unknown): ValidationResult {
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Cross-card check for Devoted (design.md §5.18): every `devoted.partner`
+ * must be the id of a card in `cards`. Pass the full, unfiltered registry:
+ * a giftOnly partner is still a real card in a public build, which just never
+ * reaches the table, so the Devoted card never gets its bonus there.
+ */
+export function devotedPartnerErrors(cards: readonly Card[]): string[] {
+  const ids = new Set(cards.map((c) => c.id));
+  const errors: string[] = [];
+  for (const card of cards) {
+    card.faces.forEach((face, i) => {
+      const partner = face.keywords?.devoted?.partner;
+      if (partner !== undefined && !ids.has(partner)) {
+        errors.push(`${card.id}.faces[${i}].keywords.devoted.partner: no card with id "${partner}"`);
+      }
+    });
+  }
+  return errors;
 }
