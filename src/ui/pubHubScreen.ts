@@ -26,6 +26,8 @@ import { moonPhase } from "../sky/moon.ts";
 import { moonMatText } from "../sky/moonLines.ts";
 import { buildCardZoomEl } from "./cardZoom.ts";
 import { buildMuteToggle } from "./muteToggle.ts";
+import { buildLetterOverlay } from "./letterOverlay.ts";
+import type { Letter } from "../letters/letters.ts";
 import { playSound } from "../audio/soundEngine.ts";
 
 /** A card to show the "unwrap" overlay for — a first-win reward (§11.2) or a Bar Bet win (§11.5). Several can queue up from the same match. */
@@ -49,6 +51,8 @@ export interface PubHubOptions {
   onOpenBooth?: () => void;
   /** Set while an event's Advent Cabinet is live (src/events/advent.ts); the hub shows the brass cabinet behind the bar. */
   onOpenAdvent?: () => void;
+  /** A Letter from B. waiting this launch (design.md §17.6). `onOpened` fires once, when the seal breaks; the caller records it. */
+  letter?: { letter: Letter; onOpened: () => void };
   pendingReveals?: PendingReveal[];
   /** design.md §13.3's hub hint ("You've enough Checks for the Pawnbroker…"), shown once. */
   hint?: { text: string; onShown: () => void };
@@ -163,6 +167,8 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
   let installOfferReported = false;
   let noticeQueue: string[] = [...(options.notices ?? [])];
   let moonMat: string | null = null;
+  let letterOpen = false;
+  let letterDone = false;
   let torn = false;
 
   function dismissNotice(): void {
@@ -499,6 +505,19 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
 
     screen.appendChild(el("p", "taproom-deck", `Deck: ${options.deckName}`));
 
+    if (options.letter && !letterDone) {
+      const envelope = el("button", "hub-letter");
+      envelope.type = "button";
+      envelope.setAttribute("aria-label", "A sealed letter is waiting");
+      envelope.appendChild(el("span", "hub-letter-icon"));
+      envelope.appendChild(el("span", "hub-action-title", "A letter is waiting"));
+      envelope.addEventListener("click", () => {
+        letterOpen = true;
+        render();
+      });
+      screen.appendChild(envelope);
+    }
+
     // PT-15: what to do next (play someone) comes first; the other places are on the rail.
     screen.appendChild(el("h2", "patron-section-title", "Tonight's patrons"));
     const hint = lockedVisitorHint(pub.totalWins, today());
@@ -543,6 +562,22 @@ export function mountPubHubScreen(root: HTMLElement, options: PubHubOptions): ()
     if (revealQueue[0]) root.appendChild(buildRevealOverlay(revealQueue[0]));
     else if (stakePrompt) root.appendChild(buildStakeOverlay(stakePrompt));
     else if (patronSheet) root.appendChild(buildPatronSheet(patronSheet));
+    if (letterOpen && options.letter) {
+      const { letter, onOpened } = options.letter;
+      root.appendChild(
+        buildLetterOverlay(letter, {
+          opened: false,
+          onBreak: () => {
+            letterDone = true;
+            onOpened();
+          },
+          onClose: () => {
+            letterOpen = false;
+            render();
+          },
+        }),
+      );
+    }
     if (moonMat !== null) {
       root.appendChild(buildBeerMat(moonMat, () => {
         moonMat = null;

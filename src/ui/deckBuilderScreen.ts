@@ -46,6 +46,8 @@ export interface DeckBuilderOptions {
   /** Called when the player selects a legal deck slot to play with. */
   /** Set once the Booth host has arrived: a link to the Tarot album from the collection page. */
   onOpenTarotAlbum?: () => void;
+  /** Set once at least one letter has been opened: a link to the Letters album (design.md §17.6). */
+  onOpenLetters?: () => void;
   onSelectDeck?: (deck: Deck, deckName: string) => void;
 }
 
@@ -110,6 +112,12 @@ export function mountDeckBuilderScreen(root: HTMLElement, options: DeckBuilderOp
       albumBtn.type = "button";
       albumBtn.addEventListener("click", () => options.onOpenTarotAlbum?.());
       trailing.push(albumBtn);
+    }
+    if (options.onOpenLetters) {
+      const lettersBtn = el("button", "action-button action-button--secondary action-button--small", "Letters");
+      lettersBtn.type = "button";
+      lettersBtn.addEventListener("click", () => options.onOpenLetters?.());
+      trailing.push(lettersBtn);
     }
     screen.appendChild(
       buildScreenHeader({ title: "Your decks", titleClass: "deck-builder-title", trailing }),

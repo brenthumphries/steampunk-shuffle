@@ -93,6 +93,8 @@ export interface PubState {
    * that event's window. Recorded at the time of the win; wins from before this existed carry no date and don't count.
    */
   eventWins: Record<string, Record<string, number>>;
+  /** Letters from B. already opened (design.md §17.6): letter id -> the calendar years it was opened in. Once per year per letter. */
+  lettersOpened: Record<string, number[]>;
 }
 
 export function defaultPubState(): PubState {
@@ -114,6 +116,7 @@ export function defaultPubState(): PubState {
     advent: defaultAdventState(),
     ownedSleeves: defaultOwnedSleeves(),
     eventWins: {},
+    lettersOpened: {},
   };
 }
 
@@ -309,6 +312,15 @@ function parseEventWins(value: unknown): Record<string, Record<string, number>> 
   return out;
 }
 
+function parseLettersOpened(value: unknown): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return out;
+  for (const [id, years] of Object.entries(value)) {
+    if (Array.isArray(years)) out[id] = years.filter((y): y is number => typeof y === "number" && Number.isInteger(y));
+  }
+  return out;
+}
+
 function isOpponentRecord(value: unknown): value is OpponentRecord {
   const r = value as OpponentRecord;
   return !!r && typeof r === "object" && typeof r.wins === "number" && typeof r.losses === "number" && typeof r.rewardClaimed === "boolean";
@@ -352,6 +364,7 @@ export function loadPubState(): PubState {
       // A save from before sleeves owns just the default one and has no dated wins.
       ownedSleeves: parseOwnedSleeves(parsed.ownedSleeves),
       eventWins: parseEventWins(parsed.eventWins),
+      lettersOpened: parseLettersOpened(parsed.lettersOpened),
     };
   } catch {
     return defaultPubState();
