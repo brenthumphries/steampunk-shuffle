@@ -214,7 +214,7 @@ function handPotential(hand: CardInstance[], state: MatchState, owner: PlayerId)
  * partner is already face-up on its owner's side, and a partner in hand is
  * worth the bonus of each unbonded face-up Devoted card waiting on it.
  */
-function devotedNudge(card: Card, state: MatchState, owner: PlayerId): number {
+export function devotedNudge(card: Card, state: MatchState, owner: PlayerId): number {
   const board = state.players[owner].board;
   const devoted = card.faces[0].keywords?.devoted;
   let value = 0;

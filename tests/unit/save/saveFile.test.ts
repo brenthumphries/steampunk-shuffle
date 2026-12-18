@@ -6,6 +6,7 @@ import { ALL_CARDS } from "../../../src/cards/data/index.ts";
 import { addCopy, createEmptySlots } from "../../../src/decks/deckSlots.ts";
 import { loadDeckSlotsState, saveDeckSlotsState } from "../../../src/decks/deckStorage.ts";
 import { defaultPubState, loadPubState, recordPickupResult, savePubState } from "../../../src/pub/pubState.ts";
+import { storageKey } from "../../../src/save/storageKey.ts";
 import { applySaveFile, buildSaveFile } from "../../../src/save/saveFile.ts";
 import { defaultTournamentState, loadTournamentState } from "../../../src/tournaments/tournamentState.ts";
 import { defaultTutorialState, loadTutorialState, markTutorialCompleted, saveTutorialState } from "../../../src/tutorial/tutorialState.ts";
@@ -66,6 +67,20 @@ describe("applySaveFile / buildSaveFile round trip", () => {
     expect(loadTutorialState().completed).toBe(true);
     expect(loadAudioState()).toEqual({ muted: true });
     expect(loadPlayerState()).toEqual({ name: "Constance", dedicationSeen: true });
+  });
+
+  it("carries opened letters through export and import (design.md §17.6)", () => {
+    savePubState({ ...defaultPubState(), lettersOpened: { fixture: [2027] } });
+    const exported = buildSaveFile();
+    localStorage.clear();
+    expect(applySaveFile(JSON.parse(JSON.stringify(exported))).ok).toBe(true);
+    expect(loadPubState().lettersOpened).toEqual({ fixture: [2027] });
+  });
+
+  it("a save from before letters loads with none opened", () => {
+    const { lettersOpened: _omit, ...old } = defaultPubState();
+    localStorage.setItem(storageKey("pub-state"), JSON.stringify(old));
+    expect(loadPubState().lettersOpened).toEqual({});
   });
 
   it("rejects a file that isn't a save at all", () => {
