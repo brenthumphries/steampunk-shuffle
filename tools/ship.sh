@@ -31,6 +31,9 @@ npm run typecheck
 echo "==> test"
 npm test
 
+echo "==> letters"
+echo "Letters from B. still placeholders: $(npx --yes tsx tools/lettersStatus.ts)"
+
 echo "==> build"
 npm run build
 

@@ -68,3 +68,11 @@ describe("seasonal-event cards", () => {
     }
   });
 });
+
+describe("Devoted partners (design.md §5.18)", () => {
+  it("every Devoted card names a partner that is a real card", async () => {
+    const { ACQUIRABLE_CARDS_BY_ID } = await import("../../../src/pub/acquirableCards.ts");
+    const { devotedPartnerErrors } = await import("../../../src/cards/cardValidator.ts");
+    expect(devotedPartnerErrors([...ACQUIRABLE_CARDS_BY_ID.values()])).toEqual([]);
+  });
+});

@@ -15,6 +15,7 @@ import type { Card, Deck } from "../cards/cardTypes.ts";
 import {
   boardScore,
   currentPlayer,
+  hasDevotedPartner,
   isFinalRound,
   otherPlayer,
   playTurn,
@@ -199,13 +200,30 @@ function evaluateState(state: MatchState, forPlayer: PlayerId): number {
   const opponent = otherPlayer(forPlayer);
   let score = (state.roundsWon[forPlayer] - state.roundsWon[opponent]) * 1000;
   score += boardScore(state, forPlayer) - boardScore(state, opponent);
-  score += 0.5 * handPotential(state.players[forPlayer].hand, state);
-  score -= 0.5 * handPotential(state.players[opponent].hand, state);
+  score += 0.5 * handPotential(state.players[forPlayer].hand, state, forPlayer);
+  score -= 0.5 * handPotential(state.players[opponent].hand, state, opponent);
   return score;
 }
 
-function handPotential(hand: CardInstance[], state: MatchState): number {
-  return hand.reduce((sum, instance) => sum + cardPotentialValue(instance.card, state), 0);
+function handPotential(hand: CardInstance[], state: MatchState, owner: PlayerId): number {
+  return hand.reduce((sum, instance) => sum + cardPotentialValue(instance.card, state) + devotedNudge(instance.card, state, owner), 0);
+}
+
+/**
+ * Devoted (§5.18) pairs: a Devoted card in hand is worth its bonus when its
+ * partner is already face-up on its owner's side, and a partner in hand is
+ * worth the bonus of each unbonded face-up Devoted card waiting on it.
+ */
+export function devotedNudge(card: Card, state: MatchState, owner: PlayerId): number {
+  const board = state.players[owner].board;
+  const devoted = card.faces[0].keywords?.devoted;
+  let value = 0;
+  if (devoted && board.some((bc) => bc.faceUp && bc.card.id === devoted.partner)) value += devoted.amount;
+  for (const bc of board) {
+    const d = bc.faceUp ? bc.card.faces[bc.faceIndex]?.keywords?.devoted : undefined;
+    if (d && d.partner === card.id && !hasDevotedPartner(state, owner, bc, d.partner)) value += d.amount;
+  }
+  return value;
 }
 
 /**
