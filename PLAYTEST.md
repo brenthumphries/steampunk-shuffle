@@ -145,6 +145,19 @@ newcomer will hit it and be confused or misled, **P3** = polish.
 ### D-SHIP playtest, 2026-11-04 (December, deployed build c4ea737, 402x874 Chromium)
 - Checked 2026-11-30, 12-01, 12-03, 12-11, 12-12, 12-17, 12-18, 12-22, 12-25, 2027-01-01, 01-06, 01-07: Pockett and Ghost of Present arrivals and art, Advent Cabinet (door states, grid at 402px, door 1/24/25 claims, foil Bramwell and the exact Christmas line), snow and Reduce Motion frost, December taproom, salt and banner mats once, Capricorn mat Dec 22, Fireside Circle gate (Dec 17 none, Dec 18 open, The Fireside Tale in play), Yet to Come absent from Tonight's Patrons, Dickens and Holmes (from Dec 18) overrides, Booth and Tarot album (High Priestess and Hermit locked Nov 30, unlocked Dec 1), cabinet claimable Jan 1 and Jan 6 and gone Jan 7. Played pickup matches against Mr Pockett (loss +7) and the Ghost of Christmas Present (loss +7; win +20 and first-win card). 0 P1. New items PT-48 to PT-50 (P3). The Dec 25 foil reveal shows only "(foil)" in the title; no distinct foil look. The mute toggle (PT-43) and Mudd's line (PT-44) both fit at 402px on this run. No console errors, no 404s. Pockett's Moonrise card shows 5 in round 2, as intended.
 
+### Fireside Circle go-live check, 2026-12-18 (lost) and re-run 2026-12-20 (live build 8166d99, 402x874 Chromium)
+- **Dec 18 (original):** the runbook's go-live check for the Fireside Circle (`12-orchestration-runbook.md`, "Dec 1 · Dec 18 · Dec 25"). Its results were lost in a restart before they were written down. On 2026-12-20 the repo (all branches, logs, PLAYTEST.md), GitHub, Linear, the Claude conversation archive and the local checkout on the Mac were searched; none hold a Dec 18 result. Who played and what was found are not known. The live build was the same on Dec 18 and Dec 20 (Pages deploy of main `8166d99`, Dec 13), so the re-run tests what was live then.
+- **Re-run, Dec 20, live site, real clock (no dev clock):** seeded save, 3 wins, 200 Checks.
+  - Chalkboard: with 2 wins the Fireside Circle is listed as Locked; with 3 wins it shows "Enter (13 Checks)", field, prize (150 Checks + the Ghost of Christmas Yet to Come), consolation 13 and the Fireside Tale house rule. Entry took 13 Checks.
+  - Bracket: the four fixed seats (Present, Mr Pockett, Dickens, Yet to Come) plus three Seasoned (Bucket, Adler, Lovelace on the first run). Reloading on the bracket returns to the hub; the chalkboard resumes the bracket.
+  - Match: The Fireside Tale is in the Location slot at the start; a mid-match reload resumes with it still in play; reloads every 7 moves through the match all resumed. Played the quarterfinal twice on fresh saves (lost to Bucket, lost to Dickens); "Out of The Fireside Circle", consolation 13 Checks paid, bracket cleared.
+  - Tonight's Patrons: Yet to Come absent; Mr Pockett and the Ghost of Christmas Present seated; snow and the Advent Cabinet on the hub.
+  - Advent door 18 opens on Dec 20 for 15 Checks and then shows as open; door 20 open, door 21 shut.
+  - Holmes's Dec 18 line: Holmes is not in town on Dec 20 (legend rotation), so checked on the live site with the dev clock instead: on Dec 18 he reads "The tall one in black hasn't said a word all evening. I find I like him."; Dec 17, 19 and 20 he is not seated.
+  - Errors: no console errors; the only 404 is `/favicon.ico` at the domain root (known, ignored by the e2e watcher).
+  - **0 P1, 0 P2, 0 P3. No new PT items.**
+- **Not covered:** the Dec 18 first-day opening on the real clock (only checkable on that date), a tournament win and the Yet to Come prize, a real iPhone or TestFlight build.
+
 ## Resolved
 
 (moved here by whoever fixes an item — not touched by this skill)
